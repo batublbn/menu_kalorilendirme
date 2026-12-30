@@ -14,7 +14,7 @@ Yemek menülerindeki (CSV / Excel) kalorileri yerel `menu.txt` veritabanı üzer
 
 ## Kurulum
 
-Depoyu bilgisayarınıza indirin (**Code → Download ZIP** ile indirip klasöre çıkarın veya `git clone <depo-adresi>` komutunu çalıştırın), ardından kullandığınız işletim sistemine göre aşağıdaki adımları izleyin:
+Depoyu bilgisayarınıza indirin (**Code → Download ZIP** ile indirip klasöre çıkarın veya `git clone https://github.com/batublbn/menu_kalorilendirme.git` komutunu çalıştırın), ardından kullandığınız işletim sistemine göre aşağıdaki adımları izleyin:
 
 ### macOS (`mac/`)
 
