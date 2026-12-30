@@ -1,0 +1,254 @@
+=== CORBALAR ===
+Alaca Çorba - 80 kcal
+Anadolu Çorba - 70 kcal
+Antep Çorbası - 75 kcal
+Arabaşı Çorbası - 60 kcal
+Arpa Şehriye Çorbası - 60 kcal
+Ayran Aşı Çorbası - 55 kcal
+Bal Kabağı Çorbası - 50 kcal
+Brokoli Çorbası - 65 kcal
+Çeşm-i Nigar Çorbası - 70 kcal
+Domates Çorbası - 46 kcal
+Düğün Çorbası - 75 kcal
+Erişteli Sebze Çorbası - 55 kcal
+Ezogelin Çorbası - 65 kcal
+İşkembe Çorbası - 80 kcal
+Kapya Biber Çorbası - 50 kcal
+Karabuğdaylı Sebze Çorbası - 45 kcal
+Köylü Çorbası - 65 kcal
+Köz Biber Çorbası - 50 kcal
+Kremalı Mantar Çorbası - 70 kcal
+Kremalı Şehriye Çorbası - 80 kcal
+Kremalı Tavuk Çorbası - 75 kcal
+Krutonlu Domates Çorbası - 65 kcal
+Lebeniye Çorbası - 95 kcal
+Mahluta Çorbası - 70 kcal
+Mantar Çorbası - 60 kcal
+Mercimek Çorbası - 65 kcal
+Mısır Çorbası - 75 kcal
+Minestrone Çorbası - 55 kcal
+Nohutlu Yoğurt Çorbası - 75 kcal
+Salçalı Sebze Çorbası - 50 kcal
+Sebze Çorbası - 45 kcal
+Şehriye Çorbası - 60 kcal
+Tandır Çorbası - 75 kcal
+Tarhana Çorbası - 60 kcal
+Tavuk Suyu Çorbası - 40 kcal
+Tel Şehriye Çorbası - 60 kcal
+Terbiyeli Tel Şehriye Çorbası - 65 kcal
+Toyga Çorbası - 70 kcal
+Tutmaç Çorbası - 70 kcal
+Yarma Çorbası - 75 kcal
+Yayla Çorbası - 65 kcal
+Yoğurt Çorbası - 55 kcal
+Yüksük Çorbası - 70 kcal
+
+=== YARDIMCI YEMEKLER ===
+Barbunya Pilaki - 120 kcal
+Beykoz Pilaki - 120 kcal
+Boşnak Mantısı - 205 kcal
+Börek (Genel) - 270 kcal
+Bulgur Pilavı - 145 kcal
+Elma Dilim Patates - 170 kcal
+Erişte - 160 kcal
+Fırın Makarna - 190 kcal
+Fırın Patates - 145 kcal
+Fırında Baharatlı Patates - 150 kcal
+Haşlanmış Sebze - 45 kcal
+Ispanaklı Börek - 235 kcal
+İçli Köfte - 245 kcal
+Kabak Mücver - 175 kcal
+Karışık Kızartma - 200 kcal
+Karnabahar Graten - 135 kcal
+Karnabahar Pane - 165 kcal
+Kıymalı Börek - 265 kcal
+Kıymalı Makarna - 165 kcal
+Lavaş - 260 kcal
+Makarna - 158 kcal
+Makarna (Tereyağlı) - 150 kcal
+Mantar Soslu Makarna - 180 kcal
+Mantar Sote - 85 kcal
+Mantı - 205 kcal
+Meyhane Pilavı - 135 kcal
+Milföy Börek - 275 kcal
+Mücver - 180 kcal
+Napoliten Makarna - 170 kcal
+Napoliten Spagetti - 170 kcal
+Patates Kızartması - 310 kcal
+Patates Püresi - 110 kcal
+Patatesli Gül Böreği - 240 kcal
+Peynirli Börek - 255 kcal
+Peynirli Makarna - 190 kcal
+Pirinç Pilavı - 160 kcal
+Sebze Buketi - 50 kcal
+Sebze Graten - 125 kcal
+Sebze Sote - 85 kcal
+Sebzeli Avcı Böreği - 245 kcal
+Sebzeli Bulgur Pilavı - 125 kcal
+Sigara Böreği - 280 kcal
+Siron / Tavuklu Siron - 225 kcal
+Soslu Makarna - 170 kcal
+Spagetti - 158 kcal
+Spagetti Bolonez - 160 kcal
+Spagetti Makarna - 158 kcal
+Su Böreği - 233 kcal
+Şehriyeli Pirinç Pilavı - 155 kcal
+Tavuklu Pilav - 190 kcal
+Zerdeçallı Pirinç Pilavı - 165 kcal
+Zeytinyağlı Barbunya - 120 kcal
+Zeytinyağlı Biber Dolma - 115 kcal
+Zeytinyağlı Enginar - 80 kcal
+Zeytinyağlı Yaprak Sarma - 135 kcal
+
+=== ANA YEMEKLER ===
+Abant Kebabı - 220 kcal
+Adana Kebap - 240 kcal
+Alinazik Kebabı - 170 kcal
+Ankara Tava - 175 kcal
+Arnavut Ciğeri - 215 kcal
+Arpacık Soğanlı Dana Yahni - 175 kcal
+Bahçıvan Kebabı - 135 kcal
+Balaban Kebap - 200 kcal
+Balık (Somon / Izgara) - 190 kcal
+Bamya Yemeği - 75 kcal
+Barbekü Soslu Tavuk - 195 kcal
+Barbekü Soslu Tavuk Pirzola - 210 kcal
+Belen Tava - 187 kcal
+Beşamel Soslu Tavuk / Fileto - 180 kcal
+Beyti Kebap - 235 kcal
+Bezelye Yemeği - 90 kcal
+Biber Dolma - 130 kcal
+Ciğer Tava - 210 kcal
+Çanak Köfte - 200 kcal
+Çentik Kebap - 240 kcal
+Çıtır Tavuk - 260 kcal
+Çiçek Bamya - 75 kcal
+Çiftlik Kebabı - 210 kcal
+Çin Usulü Tavuk - 170 kcal
+Çoban Kavurma - 205 kcal
+Çökertme Kebabı - 225 kcal
+Dalyan Köfte - 175 kcal
+Dana Kavurma - 225 kcal
+Dana Rosto - 190 kcal
+Dana Tandır - 250 kcal
+Ekşili Köfte - 115 kcal
+Elbasan Tava - 195 kcal
+Et Döner - 245 kcal
+Et Kavurma - 225 kcal
+Et Sote - 190 kcal
+Et Tandır / Pide - 250 kcal
+Etli Bezelye - 110 kcal
+Etli Biber Dolma - 125 kcal
+Etli Güveç - 170 kcal
+Etli Ispanak - 90 kcal
+Etli Kabak - 85 kcal
+Etli Karnabahar - 95 kcal
+Etli Kuru Fasulye - 130 kcal
+Etli Nohut - 135 kcal
+Etli Patates - 115 kcal
+Etli Pırasa - 90 kcal
+Etli Taze Fasulye - 95 kcal
+Etli Türlü - 100 kcal
+Etli Wrap - 225 kcal
+Fırın Balık - 165 kcal
+Fırın Köfte Patates - 165 kcal
+Fırın Tavuk - 200 kcal
+Fırın Tavuk Baget - 170 kcal
+Fırın Tavuk But - 185 kcal
+Fırında Etli Güveç - 170 kcal
+Güveçte Buğu Kebap - 180 kcal
+Güveçte Kaşarlı Tavuk - 195 kcal
+Güveçte Türlü - 90 kcal
+Halep Dolma - 150 kcal
+Hamburger - 255 kcal
+Hamsi Tava - 210 kcal
+Hasanpaşa Köfte - 210 kcal
+Hünkar Beğendi - 165 kcal
+Ispanak Yemeği - 80 kcal
+Izgara Köfte - 235 kcal
+Izgara Köfte / Patates - 220 kcal
+Izgara Tavuk Göğüs - 155 kcal
+İmambayıldı - 125 kcal
+İnegöl Köfte - 250 kcal
+İslim Kebabı - 150 kcal
+İsveç Köfte - 220 kcal
+İzmir Köfte - 180 kcal
+Kabak Dolma - 120 kcal
+Kabak Kalye - 75 kcal
+Kabak Musakka - 125 kcal
+Kadınbudu Köfte - 250 kcal
+Kağıt Kebap - 150 kcal
+Karışık Izgara - 245 kcal
+Karışık Kuru Dolma - 140 kcal
+Karnıyarık - 140 kcal
+Karnıyarık / İmambayıldı - 155 kcal
+Kıymalı Fırın Patates - 130 kcal
+Kıymalı Musakka - 145 kcal
+Kıymalı Patlıcan Musakka - 155 kcal
+Kıymalı Pide - 250 kcal
+Kilis Tava - 215 kcal
+Köfte Wrap - 230 kcal
+Köfteli Avcı Kebabı - 195 kcal
+Köri Soslu Tavuk - 185 kcal
+Kuru Fasulye - 140 kcal
+Kuru Patlıcan Dolma - 145 kcal
+Kuzu Tandır / Pide - 260 kcal
+Lahana Sarma - 135 kcal
+Lahmacun - 220 kcal
+Macar Gulaş - 165 kcal
+Manisa Köfte / Pide - 240 kcal
+Mantar Soslu Tavuk But Izgara - 190 kcal
+Mengen Musakka - 150 kcal
+Mutancana - 180 kcal
+Nohut Yemeği - 150 kcal
+Orbit Fasulye - 130 kcal
+Orman Kebabı - 175 kcal
+Patates Musakka - 150 kcal
+Patates Oturtma - 145 kcal
+Patates Yemeği - 95 kcal
+Patlıcan Çığırtma - 130 kcal
+Patlıcan Kebabı - 140 kcal
+Patlıcan Musakka - 150 kcal
+Pideli Parmak Köfte - 240 kcal
+Piliç Roti - 165 kcal
+Piliç Roti / Elma Dilim Patates - 205 kcal
+Piliç Topkapı - 150 kcal
+Pizza - 265 kcal
+Püreli Kebap - 170 kcal
+Püreli Köfte - 190 kcal
+Ratatuy - 80 kcal
+Rosto Köfte - 215 kcal
+Sandal Sefası - 155 kcal
+Sebzeli Güveç - 85 kcal
+Sebzeli Kebap - 150 kcal
+Special But / Patates - 205 kcal
+Sucuklu Kuru Fasulye - 160 kcal
+Sulu Köfte - 145 kcal
+Tas Kebabı - 175 kcal
+Tavuk Baget / Elma Dilim Patates - 205 kcal
+Tavuk But Izgara - 215 kcal
+Tavuk But Kavurma - 175 kcal
+Tavuk Çökertme Kebabı - 210 kcal
+Tavuk Döner - 215 kcal
+Tavuk Fajita - 165 kcal
+Tavuk Izgara - 185 kcal
+Tavuk Kanat - 230 kcal
+Tavuk Kavurma - 160 kcal
+Tavuk Külbastı - 185 kcal
+Tavuk Pirzola - 205 kcal
+Tavuk Sote - 155 kcal
+Tavuk Şinitzel - 250 kcal
+Tavuk Şiş - 180 kcal
+Tavuk Tantuni - 195 kcal
+Tavuk Wrap - 215 kcal
+Taze Fasulye - 90 kcal
+Tekirdağ Köfte - 250 kcal
+Tepsi Kebap - 180 kcal
+Terbiyeli Köfte - 150 kcal
+Türlü Yemeği - 85 kcal
+Yoğurtlu Ispanak - 95 kcal
+Yumurtalı Ispanak - 120 kcal
+Zeytinyağlı Ispanak - 75 kcal
+Zeytinyağlı Kabak - 65 kcal
+Zeytinyağlı Pırasa - 75 kcal
+Zeytinyağlı Taze Fasulye - 75 kcal

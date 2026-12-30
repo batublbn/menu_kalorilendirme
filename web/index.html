@@ -1,0 +1,2279 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Menü Kalori — Çevrimdışı Web Uygulaması</title>
+  <style>
+:root {
+  --bg: #f4f6f8;
+  --surface: #ffffff;
+  --surface-alt: #f8fafc;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --primary: #16a34a;
+  --primary-hover: #15803d;
+  --primary-soft: #dcfce7;
+  --amber: #d97706;
+  --amber-soft: #fef3c7;
+  --red: #dc2626;
+  --red-soft: #fee2e2;
+  --blue-header: #dbeafe;
+  --blue-text: #1e3a8a;
+  --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+  --radius: 12px;
+}
+
+[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-alt: #1e293b;
+  --border: #263244;
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --primary: #22c55e;
+  --primary-hover: #16a34a;
+  --primary-soft: rgba(34, 197, 94, 0.16);
+  --amber: #f59e0b;
+  --amber-soft: rgba(245, 158, 11, 0.16);
+  --red: #f87171;
+  --red-soft: rgba(248, 113, 113, 0.16);
+  --blue-header: #1e3a5f;
+  --blue-text: #bfdbfe;
+  --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Segoe UI Variable", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.5;
+  overflow: hidden;
+  user-select: none;
+}
+
+.app-shell {
+  display: flex;
+  height: 100vh;
+  width: 100vw;
+}
+
+/* Sidebar */
+.sidebar {
+  width: 244px;
+  min-width: 244px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 20px 14px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 6px 22px;
+}
+
+.brand-title {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.brand-badge {
+  display: inline-block;
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--primary);
+  background: var(--primary-soft);
+  padding: 2px 8px;
+  border-radius: 99px;
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+  text-align: left;
+}
+
+.nav-item:hover {
+  background: var(--surface-alt);
+  color: var(--text);
+}
+
+.nav-item.active {
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.nav-count {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  padding: 2px 7px;
+  border-radius: 99px;
+}
+
+.nav-item.active .nav-count {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+.sidebar-footer {
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.theme-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.theme-btn:hover {
+  border-color: var(--primary);
+}
+
+.privacy-note {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  padding: 0 4px;
+  line-height: 1.45;
+}
+
+/* Main Content */
+.main-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 26px 32px 40px;
+}
+
+.view {
+  display: none;
+  max-width: 1260px;
+  margin: 0 auto;
+}
+
+.view.active {
+  display: block;
+}
+
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.page-header h1 {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.subtitle {
+  color: var(--text-muted);
+  margin-top: 3px;
+  font-size: 13.5px;
+}
+
+.header-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 16px;
+  border-radius: 9px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.15s;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+.btn-primary:hover {
+  background: var(--primary-hover);
+}
+
+.btn-secondary {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+.btn-secondary:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.btn-sm {
+  padding: 5px 10px;
+  font-size: 12px;
+  border-radius: 7px;
+}
+
+.btn-danger-ghost {
+  background: transparent;
+  color: var(--red);
+  border: 1px solid transparent;
+}
+
+.btn-danger-ghost:hover {
+  background: var(--red-soft);
+}
+
+/* Dropzone */
+.dropzone {
+  background: var(--surface);
+  border: 2px dashed var(--border);
+  border-radius: 16px;
+  padding: 30px 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s, transform 0.15s;
+  box-shadow: var(--shadow);
+  margin-bottom: 20px;
+}
+
+.dropzone:hover,
+.dropzone.dragover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.dropzone.compact {
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  gap: 16px;
+}
+
+.dropzone.compact .dropzone-icon { font-size: 24px; margin: 0; }
+.dropzone.compact .dropzone-sub { display: none; }
+.dropzone.compact .dropzone-buttons { margin: 0; }
+
+.dropzone-icon {
+  font-size: 38px;
+  margin-bottom: 8px;
+}
+
+.dropzone-title {
+  font-size: 15.5px;
+  font-weight: 600;
+}
+
+.dropzone-sub {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.dropzone-buttons {
+  margin-top: 14px;
+}
+
+.file-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 6px 12px;
+  border-radius: 99px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-weight: 600;
+  font-size: 12.5px;
+}
+
+.dropzone.compact .file-pill {
+  margin-top: 0;
+}
+
+/* KPI Grid */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  box-shadow: var(--shadow);
+}
+
+.kpi-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.kpi-value {
+  font-size: 26px;
+  font-weight: 700;
+  margin: 4px 0 2px;
+}
+
+.kpi-meta {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.kpi-card.accent-green .kpi-value { color: var(--primary); }
+.kpi-card.accent-amber .kpi-value { color: var(--amber); }
+.kpi-card.accent-red .kpi-value { color: var(--red); }
+
+/* Alert Panels */
+.alert-panel {
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  margin-bottom: 16px;
+  border: 1px solid var(--border);
+}
+
+.alert-danger {
+  background: var(--red-soft);
+  border-color: rgba(220, 38, 38, 0.25);
+}
+
+.alert-warning {
+  background: var(--amber-soft);
+  border-color: rgba(217, 119, 6, 0.25);
+}
+
+.alert-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.alert-hint {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.missing-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  padding: 5px 8px 5px 12px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.review-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 150px;
+  overflow-y: auto;
+}
+
+.review-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--surface);
+  padding: 7px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+/* Cards & Tables */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  gap: 12px;
+}
+
+.card-header h2 {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.card-sub {
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.filter-group {
+  display: flex;
+  gap: 6px;
+}
+
+.pill-btn {
+  padding: 6px 12px;
+  border-radius: 99px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.pill-btn.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  max-height: 470px;
+  overflow-y: auto;
+}
+
+.menu-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  user-select: text;
+}
+
+.menu-table td {
+  border: 1px solid var(--border);
+  padding: 7px 9px;
+  min-width: 138px;
+  vertical-align: middle;
+}
+
+.cell-baslik {
+  font-weight: 700;
+  font-size: 14px;
+  text-align: center;
+  background: var(--surface-alt);
+}
+
+.cell-tarih {
+  font-weight: 700;
+  text-align: center;
+  background: var(--blue-header);
+  color: var(--blue-text);
+}
+
+.cell-eslesti {
+  background: var(--surface);
+}
+
+.cell-inceleme {
+  background: var(--amber-soft);
+}
+
+.cell-bulunamadi {
+  background: var(--red-soft);
+  color: var(--red);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cell-dim {
+  opacity: 0.25;
+}
+
+/* Daily Chart */
+.chart-container {
+  padding: 18px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.chart-row {
+  display: grid;
+  grid-template-columns: 185px 1fr 145px;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.chart-label {
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chart-bar-track {
+  background: var(--surface-alt);
+  height: 18px;
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.chart-bar-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #16a34a, #0d9488);
+  transition: width 0.35s ease;
+}
+
+.chart-val {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+/* Dictionary */
+.dict-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.search-input {
+  flex: 1;
+  min-width: 240px;
+  padding: 9px 14px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text);
+  font-size: 13.5px;
+  outline: none;
+}
+
+.search-input:focus {
+  border-color: var(--primary);
+}
+
+.dict-table-wrap {
+  max-height: calc(100vh - 245px);
+}
+
+.dict-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+
+.dict-table th,
+.dict-table td {
+  padding: 10px 18px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+
+.dict-table th {
+  position: sticky;
+  top: 0;
+  background: var(--surface-alt);
+  font-size: 12px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  letter-spacing: 0.03em;
+}
+
+.badge {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 99px;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.badge-green { background: var(--primary-soft); color: var(--primary); }
+.badge-amber { background: var(--amber-soft); color: var(--amber); }
+.badge-blue { background: var(--blue-header); color: var(--blue-text); }
+
+/* Settings */
+.settings-card {
+  padding: 8px 22px;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.setting-row:last-child { border-bottom: none; }
+.setting-title { font-weight: 600; margin-bottom: 3px; }
+.setting-desc { font-size: 13px; color: var(--text-muted); }
+
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 44px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.switch input { opacity: 0; width: 0; height: 0; }
+.slider {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+  background: var(--border);
+  border-radius: 99px;
+  transition: 0.2s;
+}
+.slider:before {
+  content: "";
+  position: absolute;
+  height: 18px;
+  width: 18px;
+  left: 3px;
+  bottom: 3px;
+  background: #ffffff;
+  border-radius: 50%;
+  transition: 0.2s;
+}
+input:checked + .slider { background: var(--primary); }
+input:checked + .slider:before { transform: translateX(20px); }
+
+/* Empty State */
+.empty-state {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 54px 20px;
+  text-align: center;
+}
+
+.empty-icon { font-size: 40px; margin-bottom: 10px; }
+.empty-state p { color: var(--text-muted); margin-top: 6px; }
+
+/* Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+.modal-backdrop[hidden] { display: none; }
+
+.modal {
+  width: 430px;
+  max-width: 92vw;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 20px 22px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.icon-close {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+  flex: 1;
+}
+
+.form-group label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.form-group input,
+.form-group select {
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text);
+  font-size: 14px;
+}
+
+.form-row {
+  display: flex;
+  gap: 12px;
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  background: #0f172a;
+  color: #ffffff;
+  padding: 11px 18px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 500;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  z-index: 200;
+}
+
+.toast[hidden] { display: none; }
+
+@media (max-width: 980px) {
+  .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  .sidebar { width: 200px; min-width: 200px; }
+}
+
+</style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sol Kenar Cubugu -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 256 256" width="38" height="38">
+            <defs>
+              <linearGradient id="g-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#16A34A"/>
+                <stop offset="100%" stop-color="#0F766E"/>
+              </linearGradient>
+              <linearGradient id="g-fl" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#F59E0B"/>
+                <stop offset="100%" stop-color="#EA580C"/>
+              </linearGradient>
+            </defs>
+            <rect x="8" y="8" width="240" height="240" rx="56" fill="url(#g-bg)"/>
+            <circle cx="128" cy="134" r="74" fill="#FFFFFF" opacity="0.98"/>
+            <circle cx="128" cy="134" r="54" fill="none" stroke="#DCFCE7" stroke-width="6"/>
+            <path d="M128 88 C144 108 156 121 156 139 C156 155 143 168 128 168 C113 168 100 155 100 139 C100 124 111 112 119 102 C121 110 125 113 128 113 C124 104 125 95 128 88 Z" fill="url(#g-fl)"/>
+            <path d="M128 126 C135 134 140 140 140 148 C140 155 135 160 128 160 C121 160 116 155 116 148 C116 140 121 134 128 126 Z" fill="#FEF3C7"/>
+            <path d="M144 58 C166 54 182 66 184 86 C164 89 148 79 144 58 Z" fill="#BBF7D0"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title">Menü Kalori</div>
+          <div class="brand-badge">Çevrimdışı • Ücretsiz</div>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-item active" data-view="process">
+          <span class="nav-icon">📋</span>
+          <span>Menü İşle</span>
+        </button>
+        <button class="nav-item" data-view="report">
+          <span class="nav-icon">📊</span>
+          <span>Günlük Özet</span>
+        </button>
+        <button class="nav-item" data-view="dictionary">
+          <span class="nav-icon">📖</span>
+          <span>Yemek Sözlüğü</span>
+          <span class="nav-count" id="dict-count-badge">0</span>
+        </button>
+        <button class="nav-item" data-view="settings">
+          <span class="nav-icon">⚙️</span>
+          <span>Ayarlar</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="theme-btn" id="theme-toggle" type="button">
+          <span id="theme-icon">🌙</span>
+          <span id="theme-label">Koyu Tema</span>
+        </button>
+        <div class="privacy-note">
+          🔒 Veriler cihazınızdan çıkmaz.<br/>Ücretli API kullanılmaz.
+        </div>
+      </div>
+    </aside>
+
+    <!-- Ana Icerik Alani -->
+    <main class="main-content">
+      <!-- GORUNUM 1: MENU ISLE -->
+      <section class="view active" id="view-process">
+        <header class="page-header">
+          <div>
+            <h1>Aylık Menü Kalori Hesaplama</h1>
+            <p class="subtitle">Excel (.xlsx) veya CSV menü dosyanızı yükleyin; 100g kalori değerleri anında işlensin.</p>
+          </div>
+          <div class="header-actions" id="export-actions" hidden>
+            <button class="btn btn-secondary" id="btn-reprocess" type="button">↻ Yeniden İşle</button>
+            <button class="btn btn-secondary" id="btn-export-csv" type="button">⬇ CSV İndir</button>
+            <button class="btn btn-primary" id="btn-export-xlsx" type="button">⬇ Excel (.xlsx) İndir</button>
+          </div>
+        </header>
+
+        <!-- Yukleme Alani -->
+        <div class="dropzone" id="dropzone">
+          <input type="file" id="file-input" accept=".xlsx,.csv" hidden />
+          <div class="dropzone-icon">📂</div>
+          <div class="dropzone-title">Excel (.xlsx) veya CSV dosyasını buraya sürükleyip bırakın</div>
+          <div class="dropzone-sub">veya bilgisayarınızdan dosya seçmek için tıklayın</div>
+          <div class="dropzone-buttons">
+            <button class="btn btn-primary" id="btn-pick-file" type="button">Dosya Seç</button>
+          </div>
+          <div class="file-pill" id="active-file-pill" hidden></div>
+        </div>
+
+        <!-- KPI Kartlari -->
+        <div class="kpi-grid" id="kpi-grid" hidden>
+          <div class="kpi-card">
+            <div class="kpi-label">İşlenen Yemek</div>
+            <div class="kpi-value" id="kpi-total">0</div>
+            <div class="kpi-meta" id="kpi-breakdown">Tam: 0 • Kısaltma: 0</div>
+          </div>
+          <div class="kpi-card accent-green">
+            <div class="kpi-label">Eşleşme Başarısı</div>
+            <div class="kpi-value" id="kpi-rate">0%</div>
+            <div class="kpi-meta" id="kpi-existing">Zaten kalorili: 0</div>
+          </div>
+          <div class="kpi-card accent-amber">
+            <div class="kpi-label">İnceleme Önerisi</div>
+            <div class="kpi-value" id="kpi-review">0</div>
+            <div class="kpi-meta">Düşük güvenli otomatik düzeltme</div>
+          </div>
+          <div class="kpi-card accent-red">
+            <div class="kpi-label">Bulunamayan</div>
+            <div class="kpi-value" id="kpi-missing">0</div>
+            <div class="kpi-meta">Tek tıkla sözlüğe eklenebilir</div>
+          </div>
+        </div>
+
+        <!-- Bulunamayan Yemekler Kutusu -->
+        <div class="alert-panel alert-danger" id="missing-panel" hidden>
+          <div class="alert-header">
+            <strong>Sözlükte Bulunamayan Yemekler</strong>
+            <span class="alert-hint">Bir yemeği sözlüğe eklediğinizde menü otomatik güncellenir.</span>
+          </div>
+          <div class="chip-list" id="missing-chips"></div>
+        </div>
+
+        <!-- Inceleme Onerileri Kutusu -->
+        <div class="alert-panel alert-warning" id="review-panel" hidden>
+          <div class="alert-header">
+            <strong>İnceleme Önerilen Eşleştirmeler</strong>
+            <span class="alert-hint">Otomatik eşleşen ancak gözden geçirmeniz önerilen kayıtlar</span>
+          </div>
+          <div class="review-list" id="review-list"></div>
+        </div>
+
+        <!-- Onizleme Tablosu -->
+        <div class="card" id="preview-card" hidden>
+          <div class="card-header">
+            <div>
+              <h2 id="preview-title">Menü Önizlemesi</h2>
+              <span class="card-sub">Hücrelerin üzerine gelerek eşleşme türünü ve güven skorunu görebilirsiniz.</span>
+            </div>
+            <div class="filter-group" id="table-filters">
+              <button class="pill-btn active" data-filter="all" type="button">Tümü</button>
+              <button class="pill-btn" data-filter="inceleme" type="button">İnceleme</button>
+              <button class="pill-btn" data-filter="bulunamadi" type="button">Bulunamayan</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="menu-table" id="menu-table"></table>
+          </div>
+        </div>
+      </section>
+
+      <!-- GORUNUM 2: GUNLUK OZET -->
+      <section class="view" id="view-report">
+        <header class="page-header">
+          <div>
+            <h1>Günlük Kalori Özeti & Grafik</h1>
+            <p class="subtitle">Yüklenen menüdeki her gün için 100g porsiyon toplamları ve ortalamaları.</p>
+          </div>
+        </header>
+
+        <div class="empty-state" id="report-empty">
+          <div class="empty-icon">📊</div>
+          <h3>Henüz işlenmiş bir menü yok</h3>
+          <p>Günlük kalori grafiğini görmek için önce <strong>Menü İşle</strong> sekmesinden bir dosya yükleyin.</p>
+        </div>
+
+        <div id="report-content" hidden>
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Toplam Gün</div>
+              <div class="kpi-value" id="rep-days">0</div>
+              <div class="kpi-meta">Aktif menü günü</div>
+            </div>
+            <div class="kpi-card accent-green">
+              <div class="kpi-label">Günlük Ortalama</div>
+              <div class="kpi-value" id="rep-avg">0 kcal</div>
+              <div class="kpi-meta">Günlük porsiyon toplamı ort.</div>
+            </div>
+            <div class="kpi-card accent-amber">
+              <div class="kpi-label">En Yüksek Gün</div>
+              <div class="kpi-value" id="rep-max">0 kcal</div>
+              <div class="kpi-meta" id="rep-max-date">—</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">En Düşük Gün</div>
+              <div class="kpi-value" id="rep-min">0 kcal</div>
+              <div class="kpi-meta" id="rep-min-date">—</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Günlük Toplam Kalori Dağılımı</h2>
+            </div>
+            <div class="chart-container" id="daily-chart"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- GORUNUM 3: YEMEK SOZLUGU -->
+      <section class="view" id="view-dictionary">
+        <header class="page-header">
+          <div>
+            <h1>Yemek Sözlüğü (menu.txt)</h1>
+            <p class="subtitle">Yerel kalori veri tabanınızı arayın, düzenleyin veya yeni yemek ekleyin.</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-primary" id="btn-open-add-dish" type="button">+ Yeni Yemek Ekle</button>
+          </div>
+        </header>
+
+        <div class="card">
+          <div class="dict-toolbar">
+            <input type="search" class="search-input" id="dict-search" placeholder="Yemek adı ara (ör. mercimek, köfte, börek)..." />
+            <div class="filter-group" id="dict-cat-filters">
+              <button class="pill-btn active" data-cat="ALL" type="button">Tümü</button>
+              <button class="pill-btn" data-cat="CORBA" type="button">Çorbalar</button>
+              <button class="pill-btn" data-cat="YARDIMCI" type="button">Yardımcı</button>
+              <button class="pill-btn" data-cat="ANA" type="button">Ana Yemek</button>
+            </div>
+          </div>
+          <div class="table-wrap dict-table-wrap">
+            <table class="dict-table">
+              <thead>
+                <tr>
+                  <th>Yemek Adı</th>
+                  <th>Kategori</th>
+                  <th>100g Kalori</th>
+                  <th style="width:130px;text-align:right;">İşlem</th>
+                </tr>
+              </thead>
+              <tbody id="dict-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- GORUNUM 4: AYARLAR -->
+      <section class="view" id="view-settings">
+        <header class="page-header">
+          <div>
+            <h1>Ayarlar & Uygulama Bilgisi</h1>
+            <p class="subtitle">Eşleştirme davranışını özelleştirin ve yerel veri dosyası konumunu görün.</p>
+          </div>
+        </header>
+
+        <div class="card settings-card">
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Yemek adlarını standartlaştır</div>
+              <div class="setting-desc">Kısaltma veya yazım hatası düzeltilen hücrelerde sözlükteki standart Türkçe ad yazılsın (ör. <code>YOĞ. ISPANAK</code> → <code>Yoğurtlu Ispanak</code>).</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="opt-standardize" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">İnceleme önerisi güven eşiği: <strong id="opt-threshold-val">85%</strong></div>
+              <div class="setting-desc">Bu değerin altındaki otomatik eşleştirmeler sarı uyarı etiketiyle işaretlenir.</div>
+            </div>
+            <input type="range" id="opt-threshold" min="60" max="95" step="5" value="85" />
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Yerel sözlük dosyası</div>
+              <div class="setting-desc" id="settings-menu-path">Yükleniyor...</div>
+            </div>
+            <span class="badge badge-green">Çevrimdışı Depolama</span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Yemek Ekle / Duzenle Modali -->
+  <div class="modal-backdrop" id="dish-modal" hidden>
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modal-title">Yeni Yemek Ekle</h3>
+        <button class="icon-close" id="modal-close" type="button">✕</button>
+      </div>
+      <form id="dish-form">
+        <div class="form-group">
+          <label for="dish-name">Yemek Adı</label>
+          <input type="text" id="dish-name" required placeholder="Örn. Köri Soslu Tavuk" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="dish-cal">Kalori (100g / kcal)</label>
+            <input type="number" id="dish-cal" min="1" max="1500" required placeholder="185" />
+          </div>
+          <div class="form-group">
+            <label for="dish-cat">Kategori</label>
+            <select id="dish-cat">
+              <option value="CORBA">Çorba</option>
+              <option value="YARDIMCI">Yardımcı Yemek</option>
+              <option value="ANA" selected>Ana Yemek</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" id="modal-cancel" type="button">Vazgeç</button>
+          <button class="btn btn-primary" type="submit">Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Bildirim Toast -->
+  <div class="toast" id="toast" hidden></div>
+
+  <script>window.__DEFAULT_MENU__ = [{"ad": "Alaca Çorba", "norm_ad": "alaca corba", "kalori": 80, "kategori": "CORBA"}, {"ad": "Anadolu Çorba", "norm_ad": "anadolu corba", "kalori": 70, "kategori": "CORBA"}, {"ad": "Antep Çorbası", "norm_ad": "antep corbasi", "kalori": 75, "kategori": "CORBA"}, {"ad": "Arabaşı Çorbası", "norm_ad": "arabasi corbasi", "kalori": 60, "kategori": "CORBA"}, {"ad": "Arpa Şehriye Çorbası", "norm_ad": "arpa sehriye corbasi", "kalori": 60, "kategori": "CORBA"}, {"ad": "Ayran Aşı Çorbası", "norm_ad": "ayran asi corbasi", "kalori": 55, "kategori": "CORBA"}, {"ad": "Bal Kabağı Çorbası", "norm_ad": "bal kabagi corbasi", "kalori": 50, "kategori": "CORBA"}, {"ad": "Brokoli Çorbası", "norm_ad": "brokoli corbasi", "kalori": 65, "kategori": "CORBA"}, {"ad": "Çeşm-i Nigar Çorbası", "norm_ad": "cesm i nigar corbasi", "kalori": 70, "kategori": "CORBA"}, {"ad": "Domates Çorbası", "norm_ad": "domates corbasi", "kalori": 46, "kategori": "CORBA"}, {"ad": "Düğün Çorbası", "norm_ad": "dugun corbasi", "kalori": 75, "kategori": "CORBA"}, {"ad": "Erişteli Sebze Çorbası", "norm_ad": "eristeli sebze corbasi", "kalori": 55, "kategori": "CORBA"}, {"ad": "Ezogelin Çorbası", "norm_ad": "ezogelin corbasi", "kalori": 65, "kategori": "CORBA"}, {"ad": "İşkembe Çorbası", "norm_ad": "iskembe corbasi", "kalori": 80, "kategori": "CORBA"}, {"ad": "Kapya Biber Çorbası", "norm_ad": "kapya biber corbasi", "kalori": 50, "kategori": "CORBA"}, {"ad": "Karabuğdaylı Sebze Çorbası", "norm_ad": "karabugdayli sebze corbasi", "kalori": 45, "kategori": "CORBA"}, {"ad": "Köylü Çorbası", "norm_ad": "koylu corbasi", "kalori": 65, "kategori": "CORBA"}, {"ad": "Köz Biber Çorbası", "norm_ad": "koz biber corbasi", "kalori": 50, "kategori": "CORBA"}, {"ad": "Kremalı Mantar Çorbası", "norm_ad": "kremali mantar corbasi", "kalori": 70, "kategori": "CORBA"}, {"ad": "Kremalı Şehriye Çorbası", "norm_ad": "kremali sehriye corbasi", "kalori": 80, "kategori": "CORBA"}, {"ad": "Kremalı Tavuk Çorbası", "norm_ad": "kremali tavuk corbasi", "kalori": 75, "kategori": "CORBA"}, {"ad": "Krutonlu Domates Çorbası", "norm_ad": "krutonlu domates corbasi", "kalori": 65, "kategori": "CORBA"}, {"ad": "Lebeniye Çorbası", "norm_ad": "lebeniye corbasi", "kalori": 95, "kategori": "CORBA"}, {"ad": "Mahluta Çorbası", "norm_ad": "mahluta corbasi", "kalori": 70, "kategori": "CORBA"}, {"ad": "Mantar Çorbası", "norm_ad": "mantar corbasi", "kalori": 60, "kategori": "CORBA"}, {"ad": "Mercimek Çorbası", "norm_ad": "mercimek corbasi", "kalori": 65, "kategori": "CORBA"}, {"ad": "Mısır Çorbası", "norm_ad": "misir corbasi", "kalori": 75, "kategori": "CORBA"}, {"ad": "Minestrone Çorbası", "norm_ad": "minestrone corbasi", "kalori": 55, "kategori": "CORBA"}, {"ad": "Nohutlu Yoğurt Çorbası", "norm_ad": "nohutlu yogurt corbasi", "kalori": 75, "kategori": "CORBA"}, {"ad": "Salçalı Sebze Çorbası", "norm_ad": "salcali sebze corbasi", "kalori": 50, "kategori": "CORBA"}, {"ad": "Sebze Çorbası", "norm_ad": "sebze corbasi", "kalori": 45, "kategori": "CORBA"}, {"ad": "Şehriye Çorbası", "norm_ad": "sehriye corbasi", "kalori": 60, "kategori": "CORBA"}, {"ad": "Tandır Çorbası", "norm_ad": "tandir corbasi", "kalori": 75, "kategori": "CORBA"}, {"ad": "Tarhana Çorbası", "norm_ad": "tarhana corbasi", "kalori": 60, "kategori": "CORBA"}, {"ad": "Tavuk Suyu Çorbası", "norm_ad": "tavuk suyu corbasi", "kalori": 40, "kategori": "CORBA"}, {"ad": "Tel Şehriye Çorbası", "norm_ad": "tel sehriye corbasi", "kalori": 60, "kategori": "CORBA"}, {"ad": "Terbiyeli Tel Şehriye Çorbası", "norm_ad": "terbiyeli tel sehriye corbasi", "kalori": 65, "kategori": "CORBA"}, {"ad": "Toyga Çorbası", "norm_ad": "toyga corbasi", "kalori": 70, "kategori": "CORBA"}, {"ad": "Tutmaç Çorbası", "norm_ad": "tutmac corbasi", "kalori": 70, "kategori": "CORBA"}, {"ad": "Yarma Çorbası", "norm_ad": "yarma corbasi", "kalori": 75, "kategori": "CORBA"}, {"ad": "Yayla Çorbası", "norm_ad": "yayla corbasi", "kalori": 65, "kategori": "CORBA"}, {"ad": "Yoğurt Çorbası", "norm_ad": "yogurt corbasi", "kalori": 55, "kategori": "CORBA"}, {"ad": "Yüksük Çorbası", "norm_ad": "yuksuk corbasi", "kalori": 70, "kategori": "CORBA"}, {"ad": "Barbunya Pilaki", "norm_ad": "barbunya pilaki", "kalori": 120, "kategori": "YARDIMCI"}, {"ad": "Beykoz Pilaki", "norm_ad": "beykoz pilaki", "kalori": 120, "kategori": "YARDIMCI"}, {"ad": "Boşnak Mantısı", "norm_ad": "bosnak mantisi", "kalori": 205, "kategori": "YARDIMCI"}, {"ad": "Börek (Genel)", "norm_ad": "borek genel", "kalori": 270, "kategori": "YARDIMCI"}, {"ad": "Bulgur Pilavı", "norm_ad": "bulgur pilavi", "kalori": 145, "kategori": "YARDIMCI"}, {"ad": "Elma Dilim Patates", "norm_ad": "elma dilim patates", "kalori": 170, "kategori": "YARDIMCI"}, {"ad": "Erişte", "norm_ad": "eriste", "kalori": 160, "kategori": "YARDIMCI"}, {"ad": "Fırın Makarna", "norm_ad": "firin makarna", "kalori": 190, "kategori": "YARDIMCI"}, {"ad": "Fırın Patates", "norm_ad": "firin patates", "kalori": 145, "kategori": "YARDIMCI"}, {"ad": "Fırında Baharatlı Patates", "norm_ad": "firinda baharatli patates", "kalori": 150, "kategori": "YARDIMCI"}, {"ad": "Haşlanmış Sebze", "norm_ad": "haslanmis sebze", "kalori": 45, "kategori": "YARDIMCI"}, {"ad": "Ispanaklı Börek", "norm_ad": "ispanakli borek", "kalori": 235, "kategori": "YARDIMCI"}, {"ad": "İçli Köfte", "norm_ad": "icli kofte", "kalori": 245, "kategori": "YARDIMCI"}, {"ad": "Kabak Mücver", "norm_ad": "kabak mucver", "kalori": 175, "kategori": "YARDIMCI"}, {"ad": "Karışık Kızartma", "norm_ad": "karisik kizartma", "kalori": 200, "kategori": "YARDIMCI"}, {"ad": "Karnabahar Graten", "norm_ad": "karnabahar graten", "kalori": 135, "kategori": "YARDIMCI"}, {"ad": "Karnabahar Pane", "norm_ad": "karnabahar pane", "kalori": 165, "kategori": "YARDIMCI"}, {"ad": "Kıymalı Börek", "norm_ad": "kiymali borek", "kalori": 265, "kategori": "YARDIMCI"}, {"ad": "Kıymalı Makarna", "norm_ad": "kiymali makarna", "kalori": 165, "kategori": "YARDIMCI"}, {"ad": "Lavaş", "norm_ad": "lavas", "kalori": 260, "kategori": "YARDIMCI"}, {"ad": "Makarna", "norm_ad": "makarna", "kalori": 158, "kategori": "YARDIMCI"}, {"ad": "Makarna (Tereyağlı)", "norm_ad": "makarna tereyagli", "kalori": 150, "kategori": "YARDIMCI"}, {"ad": "Mantar Soslu Makarna", "norm_ad": "mantar soslu makarna", "kalori": 180, "kategori": "YARDIMCI"}, {"ad": "Mantar Sote", "norm_ad": "mantar sote", "kalori": 85, "kategori": "YARDIMCI"}, {"ad": "Mantı", "norm_ad": "manti", "kalori": 205, "kategori": "YARDIMCI"}, {"ad": "Meyhane Pilavı", "norm_ad": "meyhane pilavi", "kalori": 135, "kategori": "YARDIMCI"}, {"ad": "Milföy Börek", "norm_ad": "milfoy borek", "kalori": 275, "kategori": "YARDIMCI"}, {"ad": "Mücver", "norm_ad": "mucver", "kalori": 180, "kategori": "YARDIMCI"}, {"ad": "Napoliten Makarna", "norm_ad": "napoliten makarna", "kalori": 170, "kategori": "YARDIMCI"}, {"ad": "Napoliten Spagetti", "norm_ad": "napoliten spagetti", "kalori": 170, "kategori": "YARDIMCI"}, {"ad": "Patates Kızartması", "norm_ad": "patates kizartmasi", "kalori": 310, "kategori": "YARDIMCI"}, {"ad": "Patates Püresi", "norm_ad": "patates puresi", "kalori": 110, "kategori": "YARDIMCI"}, {"ad": "Patatesli Gül Böreği", "norm_ad": "patatesli gul boregi", "kalori": 240, "kategori": "YARDIMCI"}, {"ad": "Peynirli Börek", "norm_ad": "peynirli borek", "kalori": 255, "kategori": "YARDIMCI"}, {"ad": "Peynirli Makarna", "norm_ad": "peynirli makarna", "kalori": 190, "kategori": "YARDIMCI"}, {"ad": "Pirinç Pilavı", "norm_ad": "pirinc pilavi", "kalori": 160, "kategori": "YARDIMCI"}, {"ad": "Sebze Buketi", "norm_ad": "sebze buketi", "kalori": 50, "kategori": "YARDIMCI"}, {"ad": "Sebze Graten", "norm_ad": "sebze graten", "kalori": 125, "kategori": "YARDIMCI"}, {"ad": "Sebze Sote", "norm_ad": "sebze sote", "kalori": 85, "kategori": "YARDIMCI"}, {"ad": "Sebzeli Avcı Böreği", "norm_ad": "sebzeli avci boregi", "kalori": 245, "kategori": "YARDIMCI"}, {"ad": "Sebzeli Bulgur Pilavı", "norm_ad": "sebzeli bulgur pilavi", "kalori": 125, "kategori": "YARDIMCI"}, {"ad": "Sigara Böreği", "norm_ad": "sigara boregi", "kalori": 280, "kategori": "YARDIMCI"}, {"ad": "Siron / Tavuklu Siron", "norm_ad": "siron tavuklu siron", "kalori": 225, "kategori": "YARDIMCI"}, {"ad": "Soslu Makarna", "norm_ad": "soslu makarna", "kalori": 170, "kategori": "YARDIMCI"}, {"ad": "Spagetti", "norm_ad": "spagetti", "kalori": 158, "kategori": "YARDIMCI"}, {"ad": "Spagetti Bolonez", "norm_ad": "spagetti bolonez", "kalori": 160, "kategori": "YARDIMCI"}, {"ad": "Spagetti Makarna", "norm_ad": "spagetti makarna", "kalori": 158, "kategori": "YARDIMCI"}, {"ad": "Su Böreği", "norm_ad": "su boregi", "kalori": 233, "kategori": "YARDIMCI"}, {"ad": "Şehriyeli Pirinç Pilavı", "norm_ad": "sehriyeli pirinc pilavi", "kalori": 155, "kategori": "YARDIMCI"}, {"ad": "Tavuklu Pilav", "norm_ad": "tavuklu pilav", "kalori": 190, "kategori": "YARDIMCI"}, {"ad": "Zerdeçallı Pirinç Pilavı", "norm_ad": "zerdecalli pirinc pilavi", "kalori": 165, "kategori": "YARDIMCI"}, {"ad": "Zeytinyağlı Barbunya", "norm_ad": "zeytinyagli barbunya", "kalori": 120, "kategori": "YARDIMCI"}, {"ad": "Zeytinyağlı Biber Dolma", "norm_ad": "zeytinyagli biber dolma", "kalori": 115, "kategori": "YARDIMCI"}, {"ad": "Zeytinyağlı Enginar", "norm_ad": "zeytinyagli enginar", "kalori": 80, "kategori": "YARDIMCI"}, {"ad": "Zeytinyağlı Yaprak Sarma", "norm_ad": "zeytinyagli yaprak sarma", "kalori": 135, "kategori": "YARDIMCI"}, {"ad": "Abant Kebabı", "norm_ad": "abant kebabi", "kalori": 220, "kategori": "ANA"}, {"ad": "Adana Kebap", "norm_ad": "adana kebap", "kalori": 240, "kategori": "ANA"}, {"ad": "Alinazik Kebabı", "norm_ad": "alinazik kebabi", "kalori": 170, "kategori": "ANA"}, {"ad": "Ankara Tava", "norm_ad": "ankara tava", "kalori": 175, "kategori": "ANA"}, {"ad": "Arnavut Ciğeri", "norm_ad": "arnavut cigeri", "kalori": 215, "kategori": "ANA"}, {"ad": "Arpacık Soğanlı Dana Yahni", "norm_ad": "arpacik soganli dana yahni", "kalori": 175, "kategori": "ANA"}, {"ad": "Bahçıvan Kebabı", "norm_ad": "bahcivan kebabi", "kalori": 135, "kategori": "ANA"}, {"ad": "Balaban Kebap", "norm_ad": "balaban kebap", "kalori": 200, "kategori": "ANA"}, {"ad": "Balık (Somon / Izgara)", "norm_ad": "balik somon izgara", "kalori": 190, "kategori": "ANA"}, {"ad": "Bamya Yemeği", "norm_ad": "bamya yemegi", "kalori": 75, "kategori": "ANA"}, {"ad": "Barbekü Soslu Tavuk", "norm_ad": "barbeku soslu tavuk", "kalori": 195, "kategori": "ANA"}, {"ad": "Barbekü Soslu Tavuk Pirzola", "norm_ad": "barbeku soslu tavuk pirzola", "kalori": 210, "kategori": "ANA"}, {"ad": "Belen Tava", "norm_ad": "belen tava", "kalori": 187, "kategori": "ANA"}, {"ad": "Beşamel Soslu Tavuk / Fileto", "norm_ad": "besamel soslu tavuk fileto", "kalori": 180, "kategori": "ANA"}, {"ad": "Beyti Kebap", "norm_ad": "beyti kebap", "kalori": 235, "kategori": "ANA"}, {"ad": "Bezelye Yemeği", "norm_ad": "bezelye yemegi", "kalori": 90, "kategori": "ANA"}, {"ad": "Biber Dolma", "norm_ad": "biber dolma", "kalori": 130, "kategori": "ANA"}, {"ad": "Ciğer Tava", "norm_ad": "ciger tava", "kalori": 210, "kategori": "ANA"}, {"ad": "Çanak Köfte", "norm_ad": "canak kofte", "kalori": 200, "kategori": "ANA"}, {"ad": "Çentik Kebap", "norm_ad": "centik kebap", "kalori": 240, "kategori": "ANA"}, {"ad": "Çıtır Tavuk", "norm_ad": "citir tavuk", "kalori": 260, "kategori": "ANA"}, {"ad": "Çiçek Bamya", "norm_ad": "cicek bamya", "kalori": 75, "kategori": "ANA"}, {"ad": "Çiftlik Kebabı", "norm_ad": "ciftlik kebabi", "kalori": 210, "kategori": "ANA"}, {"ad": "Çin Usulü Tavuk", "norm_ad": "cin usulu tavuk", "kalori": 170, "kategori": "ANA"}, {"ad": "Çoban Kavurma", "norm_ad": "coban kavurma", "kalori": 205, "kategori": "ANA"}, {"ad": "Çökertme Kebabı", "norm_ad": "cokertme kebabi", "kalori": 225, "kategori": "ANA"}, {"ad": "Dalyan Köfte", "norm_ad": "dalyan kofte", "kalori": 175, "kategori": "ANA"}, {"ad": "Dana Kavurma", "norm_ad": "dana kavurma", "kalori": 225, "kategori": "ANA"}, {"ad": "Dana Rosto", "norm_ad": "dana rosto", "kalori": 190, "kategori": "ANA"}, {"ad": "Dana Tandır", "norm_ad": "dana tandir", "kalori": 250, "kategori": "ANA"}, {"ad": "Ekşili Köfte", "norm_ad": "eksili kofte", "kalori": 115, "kategori": "ANA"}, {"ad": "Elbasan Tava", "norm_ad": "elbasan tava", "kalori": 195, "kategori": "ANA"}, {"ad": "Et Döner", "norm_ad": "et doner", "kalori": 245, "kategori": "ANA"}, {"ad": "Et Kavurma", "norm_ad": "et kavurma", "kalori": 225, "kategori": "ANA"}, {"ad": "Et Sote", "norm_ad": "et sote", "kalori": 190, "kategori": "ANA"}, {"ad": "Et Tandır / Pide", "norm_ad": "et tandir pide", "kalori": 250, "kategori": "ANA"}, {"ad": "Etli Bezelye", "norm_ad": "etli bezelye", "kalori": 110, "kategori": "ANA"}, {"ad": "Etli Biber Dolma", "norm_ad": "etli biber dolma", "kalori": 125, "kategori": "ANA"}, {"ad": "Etli Güveç", "norm_ad": "etli guvec", "kalori": 170, "kategori": "ANA"}, {"ad": "Etli Ispanak", "norm_ad": "etli ispanak", "kalori": 90, "kategori": "ANA"}, {"ad": "Etli Kabak", "norm_ad": "etli kabak", "kalori": 85, "kategori": "ANA"}, {"ad": "Etli Karnabahar", "norm_ad": "etli karnabahar", "kalori": 95, "kategori": "ANA"}, {"ad": "Etli Kuru Fasulye", "norm_ad": "etli kuru fasulye", "kalori": 130, "kategori": "ANA"}, {"ad": "Etli Nohut", "norm_ad": "etli nohut", "kalori": 135, "kategori": "ANA"}, {"ad": "Etli Patates", "norm_ad": "etli patates", "kalori": 115, "kategori": "ANA"}, {"ad": "Etli Pırasa", "norm_ad": "etli pirasa", "kalori": 90, "kategori": "ANA"}, {"ad": "Etli Taze Fasulye", "norm_ad": "etli taze fasulye", "kalori": 95, "kategori": "ANA"}, {"ad": "Etli Türlü", "norm_ad": "etli turlu", "kalori": 100, "kategori": "ANA"}, {"ad": "Etli Wrap", "norm_ad": "etli wrap", "kalori": 225, "kategori": "ANA"}, {"ad": "Fırın Balık", "norm_ad": "firin balik", "kalori": 165, "kategori": "ANA"}, {"ad": "Fırın Köfte Patates", "norm_ad": "firin kofte patates", "kalori": 165, "kategori": "ANA"}, {"ad": "Fırın Tavuk", "norm_ad": "firin tavuk", "kalori": 200, "kategori": "ANA"}, {"ad": "Fırın Tavuk Baget", "norm_ad": "firin tavuk baget", "kalori": 170, "kategori": "ANA"}, {"ad": "Fırın Tavuk But", "norm_ad": "firin tavuk but", "kalori": 185, "kategori": "ANA"}, {"ad": "Fırında Etli Güveç", "norm_ad": "firinda etli guvec", "kalori": 170, "kategori": "ANA"}, {"ad": "Güveçte Buğu Kebap", "norm_ad": "guvecte bugu kebap", "kalori": 180, "kategori": "ANA"}, {"ad": "Güveçte Kaşarlı Tavuk", "norm_ad": "guvecte kasarli tavuk", "kalori": 195, "kategori": "ANA"}, {"ad": "Güveçte Türlü", "norm_ad": "guvecte turlu", "kalori": 90, "kategori": "ANA"}, {"ad": "Halep Dolma", "norm_ad": "halep dolma", "kalori": 150, "kategori": "ANA"}, {"ad": "Hamburger", "norm_ad": "hamburger", "kalori": 255, "kategori": "ANA"}, {"ad": "Hamsi Tava", "norm_ad": "hamsi tava", "kalori": 210, "kategori": "ANA"}, {"ad": "Hasanpaşa Köfte", "norm_ad": "hasanpasa kofte", "kalori": 210, "kategori": "ANA"}, {"ad": "Hünkar Beğendi", "norm_ad": "hunkar begendi", "kalori": 165, "kategori": "ANA"}, {"ad": "Ispanak Yemeği", "norm_ad": "ispanak yemegi", "kalori": 80, "kategori": "ANA"}, {"ad": "Izgara Köfte", "norm_ad": "izgara kofte", "kalori": 235, "kategori": "ANA"}, {"ad": "Izgara Köfte / Patates", "norm_ad": "izgara kofte patates", "kalori": 220, "kategori": "ANA"}, {"ad": "Izgara Tavuk Göğüs", "norm_ad": "izgara tavuk gogus", "kalori": 155, "kategori": "ANA"}, {"ad": "İmambayıldı", "norm_ad": "imambayildi", "kalori": 125, "kategori": "ANA"}, {"ad": "İnegöl Köfte", "norm_ad": "inegol kofte", "kalori": 250, "kategori": "ANA"}, {"ad": "İslim Kebabı", "norm_ad": "islim kebabi", "kalori": 150, "kategori": "ANA"}, {"ad": "İsveç Köfte", "norm_ad": "isvec kofte", "kalori": 220, "kategori": "ANA"}, {"ad": "İzmir Köfte", "norm_ad": "izmir kofte", "kalori": 180, "kategori": "ANA"}, {"ad": "Kabak Dolma", "norm_ad": "kabak dolma", "kalori": 120, "kategori": "ANA"}, {"ad": "Kabak Kalye", "norm_ad": "kabak kalye", "kalori": 75, "kategori": "ANA"}, {"ad": "Kabak Musakka", "norm_ad": "kabak musakka", "kalori": 125, "kategori": "ANA"}, {"ad": "Kadınbudu Köfte", "norm_ad": "kadinbudu kofte", "kalori": 250, "kategori": "ANA"}, {"ad": "Kağıt Kebap", "norm_ad": "kagit kebap", "kalori": 150, "kategori": "ANA"}, {"ad": "Karışık Izgara", "norm_ad": "karisik izgara", "kalori": 245, "kategori": "ANA"}, {"ad": "Karışık Kuru Dolma", "norm_ad": "karisik kuru dolma", "kalori": 140, "kategori": "ANA"}, {"ad": "Karnıyarık", "norm_ad": "karniyarik", "kalori": 140, "kategori": "ANA"}, {"ad": "Karnıyarık / İmambayıldı", "norm_ad": "karniyarik imambayildi", "kalori": 155, "kategori": "ANA"}, {"ad": "Kıymalı Fırın Patates", "norm_ad": "kiymali firin patates", "kalori": 130, "kategori": "ANA"}, {"ad": "Kıymalı Musakka", "norm_ad": "kiymali musakka", "kalori": 145, "kategori": "ANA"}, {"ad": "Kıymalı Patlıcan Musakka", "norm_ad": "kiymali patlican musakka", "kalori": 155, "kategori": "ANA"}, {"ad": "Kıymalı Pide", "norm_ad": "kiymali pide", "kalori": 250, "kategori": "ANA"}, {"ad": "Kilis Tava", "norm_ad": "kilis tava", "kalori": 215, "kategori": "ANA"}, {"ad": "Köfte Wrap", "norm_ad": "kofte wrap", "kalori": 230, "kategori": "ANA"}, {"ad": "Köfteli Avcı Kebabı", "norm_ad": "kofteli avci kebabi", "kalori": 195, "kategori": "ANA"}, {"ad": "Köri Soslu Tavuk", "norm_ad": "kori soslu tavuk", "kalori": 185, "kategori": "ANA"}, {"ad": "Kuru Fasulye", "norm_ad": "kuru fasulye", "kalori": 140, "kategori": "ANA"}, {"ad": "Kuru Patlıcan Dolma", "norm_ad": "kuru patlican dolma", "kalori": 145, "kategori": "ANA"}, {"ad": "Kuzu Tandır / Pide", "norm_ad": "kuzu tandir pide", "kalori": 260, "kategori": "ANA"}, {"ad": "Lahana Sarma", "norm_ad": "lahana sarma", "kalori": 135, "kategori": "ANA"}, {"ad": "Lahmacun", "norm_ad": "lahmacun", "kalori": 220, "kategori": "ANA"}, {"ad": "Macar Gulaş", "norm_ad": "macar gulas", "kalori": 165, "kategori": "ANA"}, {"ad": "Manisa Köfte / Pide", "norm_ad": "manisa kofte pide", "kalori": 240, "kategori": "ANA"}, {"ad": "Mantar Soslu Tavuk But Izgara", "norm_ad": "mantar soslu tavuk but izgara", "kalori": 190, "kategori": "ANA"}, {"ad": "Mengen Musakka", "norm_ad": "mengen musakka", "kalori": 150, "kategori": "ANA"}, {"ad": "Mutancana", "norm_ad": "mutancana", "kalori": 180, "kategori": "ANA"}, {"ad": "Nohut Yemeği", "norm_ad": "nohut yemegi", "kalori": 150, "kategori": "ANA"}, {"ad": "Orbit Fasulye", "norm_ad": "orbit fasulye", "kalori": 130, "kategori": "ANA"}, {"ad": "Orman Kebabı", "norm_ad": "orman kebabi", "kalori": 175, "kategori": "ANA"}, {"ad": "Patates Musakka", "norm_ad": "patates musakka", "kalori": 150, "kategori": "ANA"}, {"ad": "Patates Oturtma", "norm_ad": "patates oturtma", "kalori": 145, "kategori": "ANA"}, {"ad": "Patates Yemeği", "norm_ad": "patates yemegi", "kalori": 95, "kategori": "ANA"}, {"ad": "Patlıcan Çığırtma", "norm_ad": "patlican cigirtma", "kalori": 130, "kategori": "ANA"}, {"ad": "Patlıcan Kebabı", "norm_ad": "patlican kebabi", "kalori": 140, "kategori": "ANA"}, {"ad": "Patlıcan Musakka", "norm_ad": "patlican musakka", "kalori": 150, "kategori": "ANA"}, {"ad": "Pideli Parmak Köfte", "norm_ad": "pideli parmak kofte", "kalori": 240, "kategori": "ANA"}, {"ad": "Piliç Roti", "norm_ad": "pilic roti", "kalori": 165, "kategori": "ANA"}, {"ad": "Piliç Roti / Elma Dilim Patates", "norm_ad": "pilic roti elma dilim patates", "kalori": 205, "kategori": "ANA"}, {"ad": "Piliç Topkapı", "norm_ad": "pilic topkapi", "kalori": 150, "kategori": "ANA"}, {"ad": "Pizza", "norm_ad": "pizza", "kalori": 265, "kategori": "ANA"}, {"ad": "Püreli Kebap", "norm_ad": "pureli kebap", "kalori": 170, "kategori": "ANA"}, {"ad": "Püreli Köfte", "norm_ad": "pureli kofte", "kalori": 190, "kategori": "ANA"}, {"ad": "Ratatuy", "norm_ad": "ratatuy", "kalori": 80, "kategori": "ANA"}, {"ad": "Rosto Köfte", "norm_ad": "rosto kofte", "kalori": 215, "kategori": "ANA"}, {"ad": "Sandal Sefası", "norm_ad": "sandal sefasi", "kalori": 155, "kategori": "ANA"}, {"ad": "Sebzeli Güveç", "norm_ad": "sebzeli guvec", "kalori": 85, "kategori": "ANA"}, {"ad": "Sebzeli Kebap", "norm_ad": "sebzeli kebap", "kalori": 150, "kategori": "ANA"}, {"ad": "Special But / Patates", "norm_ad": "special but patates", "kalori": 205, "kategori": "ANA"}, {"ad": "Sucuklu Kuru Fasulye", "norm_ad": "sucuklu kuru fasulye", "kalori": 160, "kategori": "ANA"}, {"ad": "Sulu Köfte", "norm_ad": "sulu kofte", "kalori": 145, "kategori": "ANA"}, {"ad": "Tas Kebabı", "norm_ad": "tas kebabi", "kalori": 175, "kategori": "ANA"}, {"ad": "Tavuk Baget / Elma Dilim Patates", "norm_ad": "tavuk baget elma dilim patates", "kalori": 205, "kategori": "ANA"}, {"ad": "Tavuk But Izgara", "norm_ad": "tavuk but izgara", "kalori": 215, "kategori": "ANA"}, {"ad": "Tavuk But Kavurma", "norm_ad": "tavuk but kavurma", "kalori": 175, "kategori": "ANA"}, {"ad": "Tavuk Çökertme Kebabı", "norm_ad": "tavuk cokertme kebabi", "kalori": 210, "kategori": "ANA"}, {"ad": "Tavuk Döner", "norm_ad": "tavuk doner", "kalori": 215, "kategori": "ANA"}, {"ad": "Tavuk Fajita", "norm_ad": "tavuk fajita", "kalori": 165, "kategori": "ANA"}, {"ad": "Tavuk Izgara", "norm_ad": "tavuk izgara", "kalori": 185, "kategori": "ANA"}, {"ad": "Tavuk Kanat", "norm_ad": "tavuk kanat", "kalori": 230, "kategori": "ANA"}, {"ad": "Tavuk Kavurma", "norm_ad": "tavuk kavurma", "kalori": 160, "kategori": "ANA"}, {"ad": "Tavuk Külbastı", "norm_ad": "tavuk kulbasti", "kalori": 185, "kategori": "ANA"}, {"ad": "Tavuk Pirzola", "norm_ad": "tavuk pirzola", "kalori": 205, "kategori": "ANA"}, {"ad": "Tavuk Sote", "norm_ad": "tavuk sote", "kalori": 155, "kategori": "ANA"}, {"ad": "Tavuk Şinitzel", "norm_ad": "tavuk sinitzel", "kalori": 250, "kategori": "ANA"}, {"ad": "Tavuk Şiş", "norm_ad": "tavuk sis", "kalori": 180, "kategori": "ANA"}, {"ad": "Tavuk Tantuni", "norm_ad": "tavuk tantuni", "kalori": 195, "kategori": "ANA"}, {"ad": "Tavuk Wrap", "norm_ad": "tavuk wrap", "kalori": 215, "kategori": "ANA"}, {"ad": "Taze Fasulye", "norm_ad": "taze fasulye", "kalori": 90, "kategori": "ANA"}, {"ad": "Tekirdağ Köfte", "norm_ad": "tekirdag kofte", "kalori": 250, "kategori": "ANA"}, {"ad": "Tepsi Kebap", "norm_ad": "tepsi kebap", "kalori": 180, "kategori": "ANA"}, {"ad": "Terbiyeli Köfte", "norm_ad": "terbiyeli kofte", "kalori": 150, "kategori": "ANA"}, {"ad": "Türlü Yemeği", "norm_ad": "turlu yemegi", "kalori": 85, "kategori": "ANA"}, {"ad": "Yoğurtlu Ispanak", "norm_ad": "yogurtlu ispanak", "kalori": 95, "kategori": "ANA"}, {"ad": "Yumurtalı Ispanak", "norm_ad": "yumurtali ispanak", "kalori": 120, "kategori": "ANA"}, {"ad": "Zeytinyağlı Ispanak", "norm_ad": "zeytinyagli ispanak", "kalori": 75, "kategori": "ANA"}, {"ad": "Zeytinyağlı Kabak", "norm_ad": "zeytinyagli kabak", "kalori": 65, "kategori": "ANA"}, {"ad": "Zeytinyağlı Pırasa", "norm_ad": "zeytinyagli pirasa", "kalori": 75, "kategori": "ANA"}, {"ad": "Zeytinyağlı Taze Fasulye", "norm_ad": "zeytinyagli taze fasulye", "kalori": 75, "kategori": "ANA"}];</script>
+<script>
+/* Menu Kalori - Tarayici ici cevrimdisi eslestirme, CSV ve Excel (.xlsx) motoru */
+(function () {
+  const STORAGE_KEY = "menukalori_sozluk_v1";
+
+  const ABBR = {
+    sosl: "soslu", yog: "yogurtlu", suc: "sucuklu", kiy: "kiymali",
+    zeyt: "zeytinyagli", zey: "zeytinyagli", tav: "tavuk", fir: "firin",
+    izg: "izgara", pat: "patates", seb: "sebzeli", mant: "mantarli",
+    kas: "kasarli", terb: "terbiyeli", krem: "kremali", dom: "domates",
+    merc: "mercimek", fas: "fasulye", pil: "pilavi", cor: "corbasi", mak: "makarna",
+  };
+
+  const SKIP_WORDS = [
+    "pazartesi", "sali", "carsamba", "persembe", "cuma", "cumartesi", "pazar",
+    "ocak", "subat", "mart", "nisan", "mayis", "haziran",
+    "temmuz", "agustos", "eylul", "ekim", "kasim", "aralik",
+    "tarih", "gunler", "yemek listesi", "yemek menusu", "aylik menu",
+    "ogle yemegi", "aksam yemegi", "kahvalti", "kalori", "toplam",
+  ];
+
+  const DATE_RE = /\d{1,2}[./]\d{2}[./]\d{4}/;
+  const KCAL_RE = /(\d+)\s*kcal/i;
+
+  function cleanSpaces(s) {
+    return String(s || "").replace(/\s+/g, " ").trim();
+  }
+
+  function normalizeText(s) {
+    if (!s) return "";
+    const trMap = {
+      "Ç": "c", "ç": "c", "Ö": "o", "ö": "o", "Ü": "u", "ü": "u",
+      "Ğ": "g", "ğ": "g", "İ": "i", "I": "i", "ı": "i", "Ş": "s", "ş": "s",
+      "Â": "a", "â": "a", "Î": "i", "î": "i", "Û": "u", "û": "u",
+    };
+    let out = String(s).normalize("NFC").replace(/[ÇçÖöÜüĞğİIıŞşÂâÎîÛû]/g, (c) => trMap[c] || c);
+    out = out.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    return out.replace(/[^a-z0-9]+/g, " ").trim();
+  }
+
+  function expandAbbr(norm) {
+    return norm ? norm.split(" ").map((t) => ABBR[t] || t).join(" ") : "";
+  }
+
+  function hasCalorie(s) {
+    return KCAL_RE.test(String(s || ""));
+  }
+
+  function extractCalorie(s) {
+    const m = KCAL_RE.exec(String(s || ""));
+    return m ? parseInt(m[1], 10) : 0;
+  }
+
+  function isHeaderOrDate(s) {
+    if (!s) return true;
+    const str = String(s);
+    const letters = (str.match(/[A-Za-zÇçÖöÜüĞğİıŞş]/g) || []).length;
+    const digits = (str.match(/\d/g) || []).length;
+    const seps = (str.match(/[./-]/g) || []).length;
+    if (letters < 3) return true;
+    if (digits >= 2 && (seps >= 1 || digits >= letters)) return true;
+    const norm = normalizeText(str);
+    if (norm.length < 3) return true;
+    return SKIP_WORDS.some((w) => norm.includes(w));
+  }
+
+  function editDistance(a, b) {
+    a = a.slice(0, 120);
+    b = b.slice(0, 120);
+    const m = a.length, n = b.length;
+    if (!m) return n;
+    if (!n) return m;
+    let prev = Array.from({ length: n + 1 }, (_, i) => i);
+    for (let i = 1; i <= m; i++) {
+      const curr = [i];
+      for (let j = 1; j <= n; j++) {
+        const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+        curr[j] = Math.min(prev[j] + 1, curr[j - 1] + 1, prev[j - 1] + cost);
+      }
+      prev = curr;
+    }
+    return prev[n];
+  }
+
+  function matchDish(dict, cell) {
+    const hNorm = normalizeText(cell);
+    if (hNorm.length < 3) return { bulundu: false };
+
+    for (const y of dict) {
+      if (hNorm === y.norm_ad) {
+        return { bulundu: true, kalori: y.kalori, kategori: y.kategori, tur: "Tam", guven: 1.0, eslesen_ad: y.ad };
+      }
+    }
+
+    for (const y of dict) {
+      const idx = y.ad.indexOf("/");
+      if (idx > 0) {
+        const primary = normalizeText(y.ad.slice(0, idx));
+        if (primary && hNorm === primary) {
+          return { bulundu: true, kalori: y.kalori, kategori: y.kategori, tur: "Tam", guven: 0.98, eslesen_ad: y.ad };
+        }
+      }
+    }
+
+    const hOpen = expandAbbr(hNorm);
+    if (hOpen !== hNorm) {
+      for (const y of dict) {
+        if (hOpen === y.norm_ad) {
+          return { bulundu: true, kalori: y.kalori, kategori: y.kategori, tur: "Kisaltma", guven: 0.96, eslesen_ad: y.ad };
+        }
+      }
+    }
+
+    const inSoup = hOpen.includes("corba");
+    const hTok = hOpen.split(" ");
+    let best = null, bestScore = 0, bestDiff = 999;
+
+    for (const y of dict) {
+      const candSoup = y.kategori === "CORBA" || y.norm_ad.includes("corba");
+      if (inSoup !== candSoup) continue;
+      const mTok = y.norm_ad.split(" ");
+      let common = 0;
+      for (const t of hTok) if (mTok.includes(t)) common++;
+      if (!common) continue;
+
+      if (hTok.length === 1) {
+        if (common === 1 && mTok.length === 2) {
+          const other = mTok[0] === hTok[0] ? mTok[1] : mTok[0];
+          if (other === "yemegi" || other === "genel") {
+            const sc = 0.9;
+            if (sc > bestScore) {
+              bestScore = sc; best = y; bestDiff = editDistance(hOpen, y.norm_ad);
+            }
+          }
+        }
+        continue;
+      }
+
+      const jaccard = common / (hTok.length + mTok.length - common);
+      if (common >= 2 && jaccard >= 0.6) {
+        const diff = editDistance(hOpen, y.norm_ad);
+        if (jaccard > bestScore + 1e-6 || (jaccard >= bestScore - 1e-6 && diff < bestDiff)) {
+          bestScore = jaccard; best = y; bestDiff = diff;
+        }
+      }
+    }
+
+    if (best) {
+      return { bulundu: true, kalori: best.kalori, kategori: best.kategori, tur: "Kelime", guven: bestScore, eslesen_ad: best.ad };
+    }
+
+    if (hOpen.length >= 5) {
+      let bestLev = null, minDist = 999;
+      for (const y of dict) {
+        const candSoup = y.kategori === "CORBA" || y.norm_ad.includes("corba");
+        if (inSoup !== candSoup) continue;
+        const maxLen = Math.max(hOpen.length, y.norm_ad.length);
+        const limit = maxLen >= 8 ? 2 : 1;
+        if (Math.abs(hOpen.length - y.norm_ad.length) > limit) continue;
+        const d = editDistance(hOpen, y.norm_ad);
+        if (d <= limit && d / maxLen <= 0.22 && d < minDist) {
+          minDist = d; bestLev = y;
+        }
+      }
+      if (bestLev) {
+        const maxLen = Math.max(hOpen.length, bestLev.norm_ad.length);
+        return { bulundu: true, kalori: bestLev.kalori, kategori: bestLev.kategori, tur: "Benzerlik", guven: 1 - minDist / maxLen, eslesen_ad: bestLev.ad };
+      }
+    }
+
+    return { bulundu: false };
+  }
+
+  function isDateRow(row) {
+    let n = 0;
+    for (const c of row) if (DATE_RE.test(c || "")) n++;
+    return n >= 2;
+  }
+
+  function processGrid(dict, grid, standardize, threshold) {
+    const outGrid = [], detaylar = [], bulunamayanlar = [], inceleme = [];
+    const ist = { tam: 0, kisaltma: 0, kelime: 0, benzerlik: 0, zaten_kalorili: 0, toplam_eslesen: 0, bulunamayan: 0, inceleme: 0 };
+    const gunler = [];
+    let aktifGun = {};
+
+    grid.forEach((row, rIdx) => {
+      const dateRow = isDateRow(row);
+      if (dateRow) {
+        aktifGun = {};
+        row.forEach((c, cIdx) => {
+          const t = cleanSpaces(c);
+          if (t) {
+            aktifGun[cIdx] = gunler.length;
+            gunler.push({ tarih: t, toplam_kalori: 0, yemek_sayisi: 0 });
+          }
+        });
+      }
+
+      const outRow = [], metaRow = [];
+      row.forEach((rawCell, cIdx) => {
+        const temiz = cleanSpaces(rawCell);
+        if (!temiz) {
+          outRow.push(""); metaRow.push({ tip: "bos", metin: "" }); return;
+        }
+        if (dateRow) {
+          outRow.push(temiz); metaRow.push({ tip: "tarih", metin: temiz }); return;
+        }
+        if (hasCalorie(temiz)) {
+          const kal = extractCalorie(temiz);
+          ist.zaten_kalorili++;
+          if (kal > 0 && aktifGun[cIdx] !== undefined) {
+            gunler[aktifGun[cIdx]].toplam_kalori += kal;
+            gunler[aktifGun[cIdx]].yemek_sayisi++;
+          }
+          outRow.push(temiz); metaRow.push({ tip: "zaten", metin: temiz, kalori: kal }); return;
+        }
+        if (isHeaderOrDate(temiz)) {
+          outRow.push(temiz); metaRow.push({ tip: "baslik", metin: temiz }); return;
+        }
+
+        const res = matchDish(dict, temiz);
+        if (res.bulundu) {
+          const ad = res.tur === "Tam" || !standardize ? temiz : res.eslesen_ad;
+          const metin = `${ad} (${res.kalori} kcal)`;
+          outRow.push(metin);
+          if (res.tur === "Tam") ist.tam++;
+          else if (res.tur === "Kisaltma") ist.kisaltma++;
+          else if (res.tur === "Kelime") ist.kelime++;
+          else ist.benzerlik++;
+          ist.toplam_eslesen++;
+
+          const lowConf = res.guven < threshold;
+          if (lowConf) {
+            ist.inceleme++;
+            inceleme.push({
+              satir: rIdx + 1, sutun: cIdx + 1, orijinal: temiz,
+              eslesen: res.eslesen_ad, kalori: res.kalori, tur: res.tur, guven: Math.round(res.guven * 100),
+            });
+          }
+          if (aktifGun[cIdx] !== undefined) {
+            gunler[aktifGun[cIdx]].toplam_kalori += res.kalori;
+            gunler[aktifGun[cIdx]].yemek_sayisi++;
+          }
+          metaRow.push({
+            tip: lowConf ? "inceleme" : "eslesti", metin, orijinal: temiz,
+            eslesen: res.eslesen_ad, kalori: res.kalori, tur: res.tur, guven: Math.round(res.guven * 100),
+          });
+        } else {
+          outRow.push(temiz);
+          ist.bulunamayan++;
+          if (!bulunamayanlar.includes(temiz)) bulunamayanlar.push(temiz);
+          metaRow.push({ tip: "bulunamadi", metin: temiz, orijinal: temiz });
+        }
+      });
+      outGrid.push(outRow);
+      detaylar.push(metaRow);
+    });
+
+    const gunlerOzet = gunler
+      .filter((g) => g.yemek_sayisi > 0)
+      .map((g) => ({ ...g, ortalama: Math.round(g.toplam_kalori / g.yemek_sayisi) }));
+
+    return { grid: outGrid, detaylar, istatistik: ist, bulunamayanlar, inceleme_onerileri: inceleme, gunler: gunlerOzet };
+  }
+
+  /* CSV Okuma / Yazma */
+  function parseCsvText(text) {
+    const clean = text.replace(/^\uFEFF/, "");
+    const sample = clean.split(/\r?\n/).slice(0, 10).join("\n");
+    const delim = (sample.match(/,/g) || []).length > (sample.match(/;/g) || []).length ? "," : ";";
+    const rows = [];
+    for (const line of clean.split(/\r?\n/)) {
+      if (line === "" && rows.length > 0) continue;
+      const cells = [];
+      let i = 0, cur = "", inQ = false;
+      while (i < line.length) {
+        const ch = line[i];
+        if (inQ) {
+          if (ch === '"' && line[i + 1] === '"') { cur += '"'; i += 2; continue; }
+          if (ch === '"') { inQ = false; i++; continue; }
+          cur += ch; i++;
+        } else {
+          if (ch === '"' && cur === "") { inQ = true; i++; continue; }
+          if (ch === delim) { cells.push(cur); cur = ""; i++; continue; }
+          cur += ch; i++;
+        }
+      }
+      cells.push(cur);
+      rows.push(cells);
+    }
+    const maxCols = Math.max(1, ...rows.map((r) => r.length));
+    return rows.map((r) => (r.length < maxCols ? r.concat(Array(maxCols - r.length).fill("")) : r));
+  }
+
+  function buildCsvBlob(grid) {
+    const lines = grid.map((row) =>
+      row.map((c) => {
+        const s = String(c || "");
+        return /[;"\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+      }).join(";")
+    );
+    return new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+  }
+
+  /* Tarayici yerel DecompressionStream ile .xlsx okuma */
+  async function unzipEntries(buf) {
+    const bytes = new Uint8Array(buf);
+    const dv = new DataView(buf);
+    let eocd = -1;
+    for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65557); i--) {
+      if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    }
+    if (eocd < 0) throw new Error("Gecersiz .xlsx dosyasi");
+    const count = dv.getUint16(eocd + 10, true);
+    let pos = dv.getUint32(eocd + 16, true);
+    const dec = new TextDecoder("utf-8");
+    const entries = {};
+
+    for (let k = 0; k < count; k++) {
+      const method = dv.getUint16(pos + 10, true);
+      const compSize = dv.getUint32(pos + 20, true);
+      const nameLen = dv.getUint16(pos + 28, true);
+      const extraLen = dv.getUint16(pos + 30, true);
+      const commLen = dv.getUint16(pos + 32, true);
+      const localOff = dv.getUint32(pos + 42, true);
+      const name = dec.decode(bytes.subarray(pos + 46, pos + 46 + nameLen));
+      pos += 46 + nameLen + extraLen + commLen;
+
+      const lNameLen = dv.getUint16(localOff + 26, true);
+      const lExtraLen = dv.getUint16(localOff + 28, true);
+      const dataStart = localOff + 30 + lNameLen + lExtraLen;
+      const slice = bytes.subarray(dataStart, dataStart + compSize);
+
+      if (method === 0) {
+        entries[name] = dec.decode(slice);
+      } else if (method === 8) {
+        const ds = new DecompressionStream("deflate-raw");
+        const stream = new Blob([slice]).stream().pipeThrough(ds);
+        entries[name] = await new Response(stream).text();
+      }
+    }
+    return entries;
+  }
+
+  function colLettersToIdx(str) {
+    let n = 0;
+    for (const ch of str) n = n * 26 + (ch.charCodeAt(0) - 64);
+    return n - 1;
+  }
+
+  function idxToCol(idx) {
+    let s = "", n = idx + 1;
+    while (n > 0) {
+      const rem = (n - 1) % 26;
+      s = String.fromCharCode(65 + rem) + s;
+      n = Math.floor((n - 1) / 26);
+    }
+    return s;
+  }
+
+  async function parseXlsxBuffer(buf) {
+    const files = await unzipEntries(buf);
+    const parser = new DOMParser();
+    let sheetName = "MENU";
+
+    if (files["xl/workbook.xml"]) {
+      const wb = parser.parseFromString(files["xl/workbook.xml"], "application/xml");
+      const sh = wb.getElementsByTagName("sheet")[0];
+      if (sh && sh.getAttribute("name")) sheetName = sh.getAttribute("name");
+    }
+
+    const shared = [];
+    if (files["xl/sharedStrings.xml"]) {
+      const ss = parser.parseFromString(files["xl/sharedStrings.xml"], "application/xml");
+      for (const si of Array.from(ss.getElementsByTagName("si"))) {
+        const ts = Array.from(si.getElementsByTagName("t")).map((t) => t.textContent || "");
+        shared.push(ts.join(""));
+      }
+    }
+
+    const sheetKey = files["xl/worksheets/sheet1.xml"]
+      ? "xl/worksheets/sheet1.xml"
+      : Object.keys(files).sort().find((k) => k.startsWith("xl/worksheets/sheet") && k.endsWith(".xml"));
+    if (!sheetKey) throw new Error("Calisma sayfasi bulunamadi");
+
+    const doc = parser.parseFromString(files[sheetKey], "application/xml");
+    const rowMap = new Map();
+    let maxRow = 0, maxCol = 0;
+
+    for (const rEl of Array.from(doc.getElementsByTagName("row"))) {
+      const rNum = parseInt(rEl.getAttribute("r") || String(maxRow + 1), 10);
+      maxRow = Math.max(maxRow, rNum);
+      let cursor = 0;
+      const map = new Map();
+      for (const cEl of Array.from(rEl.getElementsByTagName("c"))) {
+        const ref = cEl.getAttribute("r") || "";
+        const letters = ref.replace(/[^A-Za-z]/g, "");
+        const cIdx = letters ? colLettersToIdx(letters.toUpperCase()) : cursor;
+        cursor = cIdx + 1;
+        maxCol = Math.max(maxCol, cIdx + 1);
+
+        const type = cEl.getAttribute("t") || "";
+        let val = "";
+        if (type === "s") {
+          const v = cEl.getElementsByTagName("v")[0];
+          if (v) val = shared[parseInt(v.textContent || "0", 10)] || "";
+        } else if (type === "inlineStr") {
+          val = Array.from(cEl.getElementsByTagName("t")).map((t) => t.textContent || "").join("");
+        } else {
+          const v = cEl.getElementsByTagName("v")[0];
+          if (v) val = v.textContent || "";
+        }
+        map.set(cIdx, val);
+      }
+      rowMap.set(rNum, map);
+    }
+
+    const grid = [];
+    let started = false;
+    for (let r = 1; r <= maxRow; r++) {
+      const map = rowMap.get(r) || new Map();
+      const cells = Array.from({ length: maxCol }, (_, c) => map.get(c) || "");
+      if (!started && cells.every((x) => !x.trim())) continue;
+      started = true;
+      grid.push(cells);
+    }
+    return { sheetName, grid };
+  }
+
+  /* Depolamali (stored) ZIP paketi ile saf tarayici .xlsx olusturma */
+  function crc32(bytes) {
+    let crc = 0xffffffff;
+    for (let i = 0; i < bytes.length; i++) {
+      crc ^= bytes[i];
+      for (let b = 0; b < 8; b++) {
+        crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
+      }
+    }
+    return (crc ^ 0xffffffff) >>> 0;
+  }
+
+  function makeStoredZip(fileMap) {
+    const enc = new TextEncoder();
+    const localParts = [], centralParts = [];
+    let offset = 0;
+
+    for (const [name, text] of Object.entries(fileMap)) {
+      const nameB = enc.encode(name);
+      const dataB = enc.encode(text);
+      const crc = crc32(dataB);
+
+      const lh = new Uint8Array(30 + nameB.length);
+      const ldv = new DataView(lh.buffer);
+      ldv.setUint32(0, 0x04034b50, true);
+      ldv.setUint16(4, 20, true);
+      ldv.setUint32(14, crc, true);
+      ldv.setUint32(18, dataB.length, true);
+      ldv.setUint32(22, dataB.length, true);
+      ldv.setUint16(26, nameB.length, true);
+      lh.set(nameB, 30);
+      localParts.push(lh, dataB);
+
+      const ch = new Uint8Array(46 + nameB.length);
+      const cdv = new DataView(ch.buffer);
+      cdv.setUint32(0, 0x02014b50, true);
+      cdv.setUint16(4, 20, true);
+      cdv.setUint16(6, 20, true);
+      cdv.setUint32(16, crc, true);
+      cdv.setUint32(20, dataB.length, true);
+      cdv.setUint32(24, dataB.length, true);
+      cdv.setUint16(28, nameB.length, true);
+      cdv.setUint32(42, offset, true);
+      ch.set(nameB, 46);
+      centralParts.push(ch);
+
+      offset += lh.length + dataB.length;
+    }
+
+    const centralSize = centralParts.reduce((a, b) => a + b.length, 0);
+    const eocd = new Uint8Array(22);
+    const edv = new DataView(eocd.buffer);
+    edv.setUint32(0, 0x06054b50, true);
+    edv.setUint16(8, centralParts.length, true);
+    edv.setUint16(10, centralParts.length, true);
+    edv.setUint32(12, centralSize, true);
+    edv.setUint32(16, offset, true);
+
+    return new Blob([...localParts, ...centralParts, eocd], {
+      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    });
+  }
+
+  function xmlEsc(s) {
+    return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function buildXlsxBlob(grid, sheetName) {
+    const safeSheet = String(sheetName || "MENU").replace(/[\[\]:*?/\\]/g, " ").trim().slice(0, 31) || "MENU";
+    const maxCols = Math.max(1, ...grid.map((r) => r.length));
+    const hasBanner = grid.length > 0 && grid[0].filter((c) => String(c).trim()).length === 1 && maxCols > 1;
+
+    const widths = Array(maxCols).fill(18);
+    grid.forEach((row, rIdx) => {
+      if (rIdx === 0 && hasBanner) return;
+      row.forEach((c, cIdx) => {
+        const w = Math.min(38, String(c || "").trim().length + 4);
+        if (w > widths[cIdx]) widths[cIdx] = w;
+      });
+    });
+
+    const rowsXml = grid.map((row, rIdx) => {
+      const rNum = rIdx + 1;
+      const isTitle = rNum === 1 && hasBanner;
+      const dRow = isDateRow(row);
+      const cells = [];
+      for (let c = 0; c < maxCols; c++) {
+        const val = row[c] || "";
+        const ref = idxToCol(c) + rNum;
+        const st = isTitle && c === 0 ? 1 : dRow && val.trim() ? 2 : val.trim() ? 3 : 0;
+        if (val) cells.push(`<c r="${ref}" t="inlineStr" s="${st}"><is><t>${xmlEsc(val)}</t></is></c>`);
+        else if (st) cells.push(`<c r="${ref}" s="${st}"/>`);
+      }
+      const ht = isTitle ? 26 : dRow ? 22 : 19;
+      return `<row r="${rNum}" ht="${ht}" customHeight="1">${cells.join("")}</row>`;
+    }).join("");
+
+    const colsXml = widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join("");
+    const mergeXml = hasBanner ? `<mergeCells count="1"><mergeCell ref="A1:${idxToCol(maxCols - 1)}1"/></mergeCells>` : "";
+
+    const ns = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+    const relNs = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+    const pkgRel = "http://schemas.openxmlformats.org/package/2006/relationships";
+
+    return makeStoredZip({
+      "[Content_Types].xml":
+        `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+        `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">` +
+        `<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>` +
+        `<Default Extension="xml" ContentType="application/xml"/>` +
+        `<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>` +
+        `<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>` +
+        `<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>` +
+        `</Types>`,
+      "_rels/.rels":
+        `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+        `<Relationships xmlns="${pkgRel}">` +
+        `<Relationship Id="rId1" Type="${relNs}/officeDocument" Target="xl/workbook.xml"/>` +
+        `</Relationships>`,
+      "xl/workbook.xml":
+        `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+        `<workbook xmlns="${ns}" xmlns:r="${relNs}"><sheets><sheet name="${xmlEsc(safeSheet)}" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+      "xl/_rels/workbook.xml.rels":
+        `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+        `<Relationships xmlns="${pkgRel}">` +
+        `<Relationship Id="rId1" Type="${relNs}/worksheet" Target="worksheets/sheet1.xml"/>` +
+        `<Relationship Id="rId2" Type="${relNs}/styles" Target="styles.xml"/>` +
+        `</Relationships>`,
+      "xl/styles.xml":
+        `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+        `<styleSheet xmlns="${ns}">` +
+        `<fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="14"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts>` +
+        `<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFB9CDE5"/><bgColor indexed="64"/></patternFill></fill></fills>` +
+        `<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFD0D7DE"/></left><right style="thin"><color rgb="FFD0D7DE"/></right><top style="thin"><color rgb="FFD0D7DE"/></top><bottom style="thin"><color rgb="FFD0D7DE"/></bottom><diagonal/></border></borders>` +
+        `<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>` +
+        `<cellXfs count="4">` +
+        `<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>` +
+        `<xf numFmtId="0" fontId="1" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>` +
+        `<xf numFmtId="0" fontId="2" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>` +
+        `<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>` +
+        `</cellXfs></styleSheet>`,
+      "xl/worksheets/sheet1.xml":
+        `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+        `<worksheet xmlns="${ns}"><cols>${colsXml}</cols><sheetData>${rowsXml}</sheetData>${mergeXml}</worksheet>`,
+    });
+  }
+
+  /* Yerel tarayici fetch shim: app.js ayni API cagrilariyla sunucusuz calisir! */
+  function loadStoredDict() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (_) {}
+    return (window.__DEFAULT_MENU__ || []).map((x) => ({ ...x }));
+  }
+
+  function saveStoredDict(list) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch (_) {}
+  }
+
+  function b64ToBuf(b64) {
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes.buffer;
+  }
+
+  const origFetch = window.fetch.bind(window);
+  window.fetch = async function (url, opts) {
+    if (typeof url !== "string" || !url.startsWith("/api/")) {
+      return origFetch(url, opts);
+    }
+    const jsonResp = (obj, status = 200) =>
+      new Response(JSON.stringify(obj), { status, headers: { "Content-Type": "application/json" } });
+
+    const body = opts && opts.body ? JSON.parse(opts.body) : {};
+
+    if (url === "/api/dictionary") {
+      return jsonResp({ items: loadStoredDict(), path: "Tarayıcı Yerel Deposu (Çevrimdışı)" });
+    }
+
+    if (url === "/api/dictionary/save") {
+      const ad = cleanSpaces(body.ad);
+      const norm = normalizeText(ad);
+      const kalori = parseInt(body.kalori, 10);
+      const kategori = body.kategori || "ANA";
+      if (norm.length < 2 || !(kalori > 0 && kalori <= 1500)) {
+        return jsonResp({ error: "Geçersiz yemek adı veya kalori değeri." }, 400);
+      }
+      const list = loadStoredDict();
+      const idx = list.findIndex((x) => x.norm_ad === norm);
+      if (idx >= 0) list[idx] = { ad, norm_ad: norm, kalori, kategori };
+      else list.push({ ad, norm_ad: norm, kalori, kategori });
+      saveStoredDict(list);
+      return jsonResp({ ok: true });
+    }
+
+    if (url === "/api/dictionary/delete") {
+      const list = loadStoredDict().filter((x) => x.norm_ad !== body.norm_ad);
+      saveStoredDict(list);
+      return jsonResp({ ok: true });
+    }
+
+    if (url === "/api/process") {
+      try {
+        const buf = b64ToBuf(body.content_b64 || "");
+        const fname = String(body.filename || "menu.csv").toLowerCase();
+        const bytes = new Uint8Array(buf);
+        let sheetName = "MENU", grid;
+        if (fname.endsWith(".xlsx") || (bytes[0] === 0x50 && bytes[1] === 0x4b)) {
+          const parsed = await parseXlsxBuffer(buf);
+          sheetName = parsed.sheetName;
+          grid = parsed.grid;
+        } else {
+          grid = parseCsvText(new TextDecoder("utf-8").decode(bytes));
+        }
+        const res = processGrid(loadStoredDict(), grid, body.standardize !== false, body.threshold || 0.85);
+        res.sheet_name = sheetName;
+        return jsonResp(res);
+      } catch (err) {
+        return jsonResp({ error: err.message || "Dosya okunamadı." }, 400);
+      }
+    }
+
+    if (url === "/api/export/xlsx") {
+      return new Response(buildXlsxBlob(body.grid || [], body.sheet_name || "MENU"), { status: 200 });
+    }
+
+    if (url === "/api/export/csv") {
+      return new Response(buildCsvBlob(body.grid || []), { status: 200 });
+    }
+
+    return jsonResp({ error: "Bilinmeyen uç nokta" }, 404);
+  };
+})();
+
+</script>
+<script>
+const state = {
+  fileName: "",
+  fileBase64: "",
+  sheetName: "MENU",
+  lastResult: null,
+  dictionary: [],
+  dictCat: "ALL",
+  tableFilter: "all",
+  standardize: true,
+  threshold: 85,
+};
+
+const $ = (sel) => document.querySelector(sel);
+const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+function showToast(msg) {
+  const el = $("#toast");
+  el.textContent = msg;
+  el.hidden = false;
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => { el.hidden = true; }, 3200);
+}
+
+function escapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function arrayBufferToBase64(buffer) {
+  const bytes = new Uint8Array(buffer);
+  let binary = "";
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  }
+  return btoa(binary);
+}
+
+/* Navigasyon */
+$$(".nav-item").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    $$(".nav-item").forEach((b) => b.classList.remove("active"));
+    $$(".view").forEach((v) => v.classList.remove("active"));
+    btn.classList.add("active");
+    $("#view-" + btn.dataset.view).classList.add("active");
+  });
+});
+
+/* Tema degistirme */
+const savedTheme = localStorage.getItem("mk-theme") || "light";
+applyTheme(savedTheme);
+
+function applyTheme(theme) {
+  document.documentElement.setAttribute("data-theme", theme);
+  $("#theme-icon").textContent = theme === "dark" ? "☀️" : "🌙";
+  $("#theme-label").textContent = theme === "dark" ? "Açık Tema" : "Koyu Tema";
+  localStorage.setItem("mk-theme", theme);
+}
+
+$("#theme-toggle").addEventListener("click", () => {
+  const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+  applyTheme(next);
+});
+
+/* Dosya Yukleme (Drag & Drop + Secici) */
+const dropzone = $("#dropzone");
+const fileInput = $("#file-input");
+
+$("#btn-pick-file").addEventListener("click", (e) => {
+  e.stopPropagation();
+  fileInput.click();
+});
+dropzone.addEventListener("click", () => fileInput.click());
+
+dropzone.addEventListener("dragover", (e) => {
+  e.preventDefault();
+  dropzone.classList.add("dragover");
+});
+dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+dropzone.addEventListener("drop", (e) => {
+  e.preventDefault();
+  dropzone.classList.remove("dragover");
+  if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+    handleFile(e.dataTransfer.files[0]);
+  }
+});
+
+fileInput.addEventListener("change", () => {
+  if (fileInput.files && fileInput.files[0]) {
+    handleFile(fileInput.files[0]);
+    fileInput.value = "";
+  }
+});
+
+async function handleFile(file) {
+  const lower = file.name.toLowerCase();
+  if (!lower.endsWith(".xlsx") && !lower.endsWith(".csv")) {
+    showToast("Lütfen .xlsx (Excel) veya .csv dosyası seçin.");
+    return;
+  }
+  const buf = await file.arrayBuffer();
+  state.fileName = file.name;
+  state.fileBase64 = arrayBufferToBase64(buf);
+  await processCurrentFile();
+}
+
+async function processCurrentFile() {
+  if (!state.fileBase64) return;
+  try {
+    const res = await fetch("/api/process", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        filename: state.fileName,
+        content_b64: state.fileBase64,
+        standardize: state.standardize,
+        threshold: state.threshold / 100.0,
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok || data.error) {
+      showToast("Hata: " + (data.error || "Dosya işlenemedi."));
+      return;
+    }
+    state.sheetName = data.sheet_name || "MENU";
+    state.lastResult = data;
+    renderResult(data);
+    renderReport(data);
+    showToast("Menü başarıyla işlendi!");
+  } catch (err) {
+    showToast("Bağlantı hatası: " + err.message);
+  }
+}
+
+$("#btn-reprocess").addEventListener("click", processCurrentFile);
+
+function renderResult(data) {
+  const ist = data.istatistik;
+  const totalProcessed = ist.toplam_eslesen + ist.zaten_kalorili + ist.bulunamayan;
+  const matchedAll = ist.toplam_eslesen + ist.zaten_kalorili;
+  const rate = totalProcessed > 0 ? Math.round((matchedAll / totalProcessed) * 100) : 100;
+
+  dropzone.classList.add("compact");
+  const pill = $("#active-file-pill");
+  pill.textContent = "📄 " + state.fileName;
+  pill.hidden = false;
+
+  $("#export-actions").hidden = false;
+  $("#kpi-grid").hidden = false;
+  $("#preview-card").hidden = false;
+
+  $("#kpi-total").textContent = matchedAll;
+  $("#kpi-breakdown").textContent = `Tam: ${ist.tam} • Kısaltma: ${ist.kisaltma} • Kelime: ${ist.kelime} • Yazım: ${ist.benzerlik}`;
+  $("#kpi-rate").textContent = rate + "%";
+  $("#kpi-existing").textContent = `Zaten kalorili: ${ist.zaten_kalorili}`;
+  $("#kpi-review").textContent = ist.inceleme;
+  $("#kpi-missing").textContent = ist.bulunamayan;
+
+  /* Bulunamayanlar */
+  const missingPanel = $("#missing-panel");
+  const missingChips = $("#missing-chips");
+  if (data.bulunamayanlar.length > 0) {
+    missingPanel.hidden = false;
+    missingChips.innerHTML = data.bulunamayanlar
+      .map(
+        (name) =>
+          `<div class="missing-chip">
+             <span>${escapeHtml(name)}</span>
+             <button class="btn btn-primary btn-sm" data-add-missing="${escapeHtml(name)}" type="button">+ Ekle</button>
+           </div>`
+      )
+      .join("");
+    missingChips.querySelectorAll("[data-add-missing]").forEach((btn) => {
+      btn.addEventListener("click", () => openDishModal(btn.dataset.addMissing, "", "ANA"));
+    });
+  } else {
+    missingPanel.hidden = true;
+  }
+
+  /* Inceleme Onerileri */
+  const reviewPanel = $("#review-panel");
+  const reviewList = $("#review-list");
+  if (data.inceleme_onerileri.length > 0) {
+    reviewPanel.hidden = false;
+    reviewList.innerHTML = data.inceleme_onerileri
+      .map(
+        (r) =>
+          `<div class="review-item">
+             <span><strong>${escapeHtml(r.orijinal)}</strong> → ${escapeHtml(r.eslesen)} (${r.kalori} kcal)</span>
+             <span class="badge badge-amber">${escapeHtml(r.tur)} • %${r.guven}</span>
+           </div>`
+      )
+      .join("");
+  } else {
+    reviewPanel.hidden = true;
+  }
+
+  renderPreviewTable();
+}
+
+function renderPreviewTable() {
+  if (!state.lastResult) return;
+  const { detaylar } = state.lastResult;
+  const filter = state.tableFilter;
+  const table = $("#menu-table");
+
+  const htmlRows = detaylar.map((row) => {
+    const cells = row.map((cell) => {
+      if (cell.tip === "bos") return "<td></td>";
+      let cls = "cell-" + cell.tip;
+      if (filter !== "all" && cell.tip !== "tarih" && cell.tip !== "baslik" && cell.tip !== filter) {
+        cls += " cell-dim";
+      }
+      let title = "";
+      if (cell.tur) {
+        title = `Eşleşme: ${cell.tur} (%${cell.guven}) | Orijinal: ${cell.orijinal}`;
+      } else if (cell.tip === "bulunamadi") {
+        title = "Sözlüğe eklemek için tıklayın";
+      }
+      const clickAttr = cell.tip === "bulunamadi" ? `data-quick-add="${escapeHtml(cell.orijinal)}"` : "";
+      return `<td class="${cls}" title="${escapeHtml(title)}" ${clickAttr}>${escapeHtml(cell.metin)}</td>`;
+    });
+    return `<tr>${cells.join("")}</tr>`;
+  });
+
+  table.innerHTML = `<tbody>${htmlRows.join("")}</tbody>`;
+  table.querySelectorAll("[data-quick-add]").forEach((td) => {
+    td.addEventListener("click", () => openDishModal(td.dataset.quickAdd, "", "ANA"));
+  });
+}
+
+$$("#table-filters .pill-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    $$("#table-filters .pill-btn").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    state.tableFilter = btn.dataset.filter;
+    renderPreviewTable();
+  });
+});
+
+/* Gunluk Ozet & Grafik */
+function renderReport(data) {
+  const gunler = data.gunler || [];
+  if (gunler.length === 0) {
+    $("#report-empty").hidden = false;
+    $("#report-content").hidden = true;
+    return;
+  }
+  $("#report-empty").hidden = true;
+  $("#report-content").hidden = false;
+
+  const totals = gunler.map((g) => g.toplam_kalori);
+  const maxVal = Math.max(...totals);
+  const minVal = Math.min(...totals);
+  const avgVal = Math.round(totals.reduce((a, b) => a + b, 0) / totals.length);
+  const maxDay = gunler.find((g) => g.toplam_kalori === maxVal);
+  const minDay = gunler.find((g) => g.toplam_kalori === minVal);
+
+  $("#rep-days").textContent = gunler.length;
+  $("#rep-avg").textContent = avgVal + " kcal";
+  $("#rep-max").textContent = maxVal + " kcal";
+  $("#rep-max-date").textContent = maxDay ? maxDay.tarih : "—";
+  $("#rep-min").textContent = minVal + " kcal";
+  $("#rep-min-date").textContent = minDay ? minDay.tarih : "—";
+
+  $("#daily-chart").innerHTML = gunler
+    .map((g) => {
+      const pct = maxVal > 0 ? Math.max(6, Math.round((g.toplam_kalori / maxVal) * 100)) : 0;
+      return `
+        <div class="chart-row">
+          <div class="chart-label" title="${escapeHtml(g.tarih)}">${escapeHtml(g.tarih)}</div>
+          <div class="chart-bar-track">
+            <div class="chart-bar-fill" style="width:${pct}%"></div>
+          </div>
+          <div class="chart-val"><strong>${g.toplam_kalori} kcal</strong> (${g.yemek_sayisi} yemek)</div>
+        </div>
+      `;
+    })
+    .join("");
+}
+
+/* Disa Aktarma (Excel & CSV) */
+async function exportFile(format) {
+  if (!state.lastResult) return;
+  const baseName = state.fileName.replace(/\.(xlsx|csv)$/i, "") || "aylik_menu";
+  const suggested = `${baseName}_kalorili.${format}`;
+
+  const res = await fetch(`/api/export/${format}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      grid: state.lastResult.grid,
+      sheet_name: state.sheetName,
+      filename: suggested,
+    }),
+  });
+
+  if (!res.ok) {
+    showToast("Dışa aktarma başarısız oldu.");
+    return;
+  }
+
+  /* Eger Windows native pywebview icindeysek native Kaydet penceresi kullanilmis olabilir */
+  const ctype = res.headers.get("Content-Type") || "";
+  if (ctype.includes("application/json")) {
+    const info = await res.json();
+    if (info.saved_path) {
+      showToast("Kaydedildi: " + info.saved_path);
+    }
+    return;
+  }
+
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = suggested;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  showToast("İndirildi: " + suggested);
+}
+
+$("#btn-export-xlsx").addEventListener("click", () => exportFile("xlsx"));
+$("#btn-export-csv").addEventListener("click", () => exportFile("csv"));
+
+/* Sozluk Yonetimi */
+async function loadDictionary() {
+  const res = await fetch("/api/dictionary");
+  const data = await res.json();
+  state.dictionary = data.items || [];
+  $("#dict-count-badge").textContent = state.dictionary.length;
+  $("#settings-menu-path").textContent = data.path || "menu.txt";
+  renderDictionary();
+}
+
+function catBadge(cat) {
+  if (cat === "CORBA") return `<span class="badge badge-blue">Çorba</span>`;
+  if (cat === "YARDIMCI") return `<span class="badge badge-amber">Yardımcı</span>`;
+  return `<span class="badge badge-green">Ana Yemek</span>`;
+}
+
+function renderDictionary() {
+  const q = ($("#dict-search").value || "").toLowerCase().trim();
+  const filtered = state.dictionary.filter((item) => {
+    if (state.dictCat !== "ALL" && item.kategori !== state.dictCat) return false;
+    if (q && !item.ad.toLowerCase().includes(q) && !item.norm_ad.includes(q)) return false;
+    return true;
+  });
+
+  const tbody = $("#dict-tbody");
+  tbody.innerHTML = filtered
+    .map(
+      (item) => `
+      <tr>
+        <td><strong>${escapeHtml(item.ad)}</strong></td>
+        <td>${catBadge(item.kategori)}</td>
+        <td>${item.kalori} kcal</td>
+        <td style="text-align:right;">
+          <button class="btn btn-secondary btn-sm" data-edit="${escapeHtml(item.norm_ad)}" type="button">Düzenle</button>
+          <button class="btn btn-danger-ghost btn-sm" data-del="${escapeHtml(item.norm_ad)}" type="button">Sil</button>
+        </td>
+      </tr>`
+    )
+    .join("");
+
+  tbody.querySelectorAll("[data-edit]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const item = state.dictionary.find((x) => x.norm_ad === btn.dataset.edit);
+      if (item) openDishModal(item.ad, item.kalori, item.kategori, true);
+    });
+  });
+
+  tbody.querySelectorAll("[data-del]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const item = state.dictionary.find((x) => x.norm_ad === btn.dataset.del);
+      if (!item || !confirm(`'${item.ad}' kaydını sözlükten silmek istiyor musunuz?`)) return;
+      const res = await fetch("/api/dictionary/delete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ norm_ad: item.norm_ad }),
+      });
+      if (res.ok) {
+        showToast("Silindi: " + item.ad);
+        await loadDictionary();
+        if (state.fileBase64) await processCurrentFile();
+      }
+    });
+  });
+}
+
+$("#dict-search").addEventListener("input", renderDictionary);
+$$("#dict-cat-filters .pill-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    $$("#dict-cat-filters .pill-btn").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    state.dictCat = btn.dataset.cat;
+    renderDictionary();
+  });
+});
+
+/* Modal */
+const modal = $("#dish-modal");
+function openDishModal(name = "", cal = "", cat = "ANA", isEdit = false) {
+  $("#modal-title").textContent = isEdit ? "Yemeği Düzenle" : "Yeni Yemek Ekle";
+  $("#dish-name").value = name;
+  $("#dish-cal").value = cal;
+  $("#dish-cat").value = cat;
+  modal.hidden = false;
+  setTimeout(() => ($("#dish-cal").value ? $("#dish-name").focus() : $("#dish-cal").focus()), 20);
+}
+
+function closeDishModal() {
+  modal.hidden = true;
+}
+
+$("#btn-open-add-dish").addEventListener("click", () => openDishModal());
+$("#modal-close").addEventListener("click", closeDishModal);
+$("#modal-cancel").addEventListener("click", closeDishModal);
+modal.addEventListener("click", (e) => { if (e.target === modal) closeDishModal(); });
+
+$("#dish-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const ad = $("#dish-name").value.trim();
+  const kalori = parseInt($("#dish-cal").value, 10);
+  const kategori = $("#dish-cat").value;
+
+  const res = await fetch("/api/dictionary/save", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ad, kalori, kategori }),
+  });
+  const data = await res.json();
+  if (!res.ok || data.error) {
+    showToast("Hata: " + (data.error || "Kaydedilemedi."));
+    return;
+  }
+  closeDishModal();
+  showToast(`'${ad}' (${kalori} kcal) sözlüğe kaydedildi.`);
+  await loadDictionary();
+  if (state.fileBase64) await processCurrentFile();
+});
+
+/* Ayarlar */
+$("#opt-standardize").addEventListener("change", (e) => {
+  state.standardize = e.target.checked;
+  if (state.fileBase64) processCurrentFile();
+});
+
+$("#opt-threshold").addEventListener("input", (e) => {
+  state.threshold = parseInt(e.target.value, 10);
+  $("#opt-threshold-val").textContent = state.threshold + "%";
+});
+$("#opt-threshold").addEventListener("change", () => {
+  if (state.fileBase64) processCurrentFile();
+});
+
+/* Baslangic */
+loadDictionary();
+
+</script>
+</body>
+</html>

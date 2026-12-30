@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#16A34A"/>
+      <stop offset="100%" stop-color="#0F766E"/>
+    </linearGradient>
+    <linearGradient id="plate" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F1F5F9"/>
+    </linearGradient>
+    <linearGradient id="flame" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#EA580C"/>
+    </linearGradient>
+  </defs>
+  <rect x="12" y="12" width="232" height="232" rx="54" fill="url(#bg)"/>
+  <!-- Plate ring -->
+  <circle cx="128" cy="134" r="74" fill="url(#plate)" opacity="0.98"/>
+  <circle cx="128" cy="134" r="54" fill="none" stroke="#DCFCE7" stroke-width="6"/>
+  <!-- Leaf & Flame emblem -->
+  <path d="M128 88 C144 108 156 121 156 139 C156 155 143 168 128 168 C113 168 100 155 100 139 C100 124 111 112 119 102 C121 110 125 113 128 113 C124 104 125 95 128 88 Z" fill="url(#flame)"/>
+  <path d="M128 126 C135 134 140 140 140 148 C140 155 135 160 128 160 C121 160 116 155 116 148 C116 140 121 134 128 126 Z" fill="#FEF3C7"/>
+  <!-- Top leaf accent -->
+  <path d="M144 58 C166 54 182 66 184 86 C164 89 148 79 144 58 Z" fill="#BBF7D0"/>
+  <path d="M146 60 L176 80" stroke="#15803D" stroke-width="3" stroke-linecap="round"/>
+</svg>

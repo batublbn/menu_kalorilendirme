@@ -1,0 +1,32 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "type": "shell",
+            "label": "Build menu_kalori (make)",
+            "command": "make",
+            "options": {
+                "cwd": "${workspaceFolder}/mac"
+            },
+            "problemMatcher": [
+                "$gcc"
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            }
+        },
+        {
+            "type": "shell",
+            "label": "Run tests (make test)",
+            "command": "make test",
+            "options": {
+                "cwd": "${workspaceFolder}/mac"
+            },
+            "problemMatcher": [
+                "$gcc"
+            ],
+            "group": "test"
+        }
+    ]
+}

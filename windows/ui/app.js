@@ -1,0 +1,463 @@
+const state = {
+  fileName: "",
+  fileBase64: "",
+  sheetName: "MENU",
+  lastResult: null,
+  dictionary: [],
+  dictCat: "ALL",
+  tableFilter: "all",
+  standardize: true,
+  threshold: 85,
+};
+
+const $ = (sel) => document.querySelector(sel);
+const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+function showToast(msg) {
+  const el = $("#toast");
+  el.textContent = msg;
+  el.hidden = false;
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => { el.hidden = true; }, 3200);
+}
+
+function escapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function arrayBufferToBase64(buffer) {
+  const bytes = new Uint8Array(buffer);
+  let binary = "";
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  }
+  return btoa(binary);
+}
+
+/* Navigasyon */
+$$(".nav-item").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    $$(".nav-item").forEach((b) => b.classList.remove("active"));
+    $$(".view").forEach((v) => v.classList.remove("active"));
+    btn.classList.add("active");
+    $("#view-" + btn.dataset.view).classList.add("active");
+  });
+});
+
+/* Tema degistirme */
+const savedTheme = localStorage.getItem("mk-theme") || "light";
+applyTheme(savedTheme);
+
+function applyTheme(theme) {
+  document.documentElement.setAttribute("data-theme", theme);
+  $("#theme-icon").textContent = theme === "dark" ? "☀️" : "🌙";
+  $("#theme-label").textContent = theme === "dark" ? "Açık Tema" : "Koyu Tema";
+  localStorage.setItem("mk-theme", theme);
+}
+
+$("#theme-toggle").addEventListener("click", () => {
+  const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+  applyTheme(next);
+});
+
+/* Dosya Yukleme (Drag & Drop + Secici) */
+const dropzone = $("#dropzone");
+const fileInput = $("#file-input");
+
+$("#btn-pick-file").addEventListener("click", (e) => {
+  e.stopPropagation();
+  fileInput.click();
+});
+dropzone.addEventListener("click", () => fileInput.click());
+
+dropzone.addEventListener("dragover", (e) => {
+  e.preventDefault();
+  dropzone.classList.add("dragover");
+});
+dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+dropzone.addEventListener("drop", (e) => {
+  e.preventDefault();
+  dropzone.classList.remove("dragover");
+  if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+    handleFile(e.dataTransfer.files[0]);
+  }
+});
+
+fileInput.addEventListener("change", () => {
+  if (fileInput.files && fileInput.files[0]) {
+    handleFile(fileInput.files[0]);
+    fileInput.value = "";
+  }
+});
+
+async function handleFile(file) {
+  const lower = file.name.toLowerCase();
+  if (!lower.endsWith(".xlsx") && !lower.endsWith(".csv")) {
+    showToast("Lütfen .xlsx (Excel) veya .csv dosyası seçin.");
+    return;
+  }
+  const buf = await file.arrayBuffer();
+  state.fileName = file.name;
+  state.fileBase64 = arrayBufferToBase64(buf);
+  await processCurrentFile();
+}
+
+async function processCurrentFile() {
+  if (!state.fileBase64) return;
+  try {
+    const res = await fetch("/api/process", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        filename: state.fileName,
+        content_b64: state.fileBase64,
+        standardize: state.standardize,
+        threshold: state.threshold / 100.0,
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok || data.error) {
+      showToast("Hata: " + (data.error || "Dosya işlenemedi."));
+      return;
+    }
+    state.sheetName = data.sheet_name || "MENU";
+    state.lastResult = data;
+    renderResult(data);
+    renderReport(data);
+    showToast("Menü başarıyla işlendi!");
+  } catch (err) {
+    showToast("Bağlantı hatası: " + err.message);
+  }
+}
+
+$("#btn-reprocess").addEventListener("click", processCurrentFile);
+
+function renderResult(data) {
+  const ist = data.istatistik;
+  const totalProcessed = ist.toplam_eslesen + ist.zaten_kalorili + ist.bulunamayan;
+  const matchedAll = ist.toplam_eslesen + ist.zaten_kalorili;
+  const rate = totalProcessed > 0 ? Math.round((matchedAll / totalProcessed) * 100) : 100;
+
+  dropzone.classList.add("compact");
+  const pill = $("#active-file-pill");
+  pill.textContent = "📄 " + state.fileName;
+  pill.hidden = false;
+
+  $("#export-actions").hidden = false;
+  $("#kpi-grid").hidden = false;
+  $("#preview-card").hidden = false;
+
+  $("#kpi-total").textContent = matchedAll;
+  $("#kpi-breakdown").textContent = `Tam: ${ist.tam} • Kısaltma: ${ist.kisaltma} • Kelime: ${ist.kelime} • Yazım: ${ist.benzerlik}`;
+  $("#kpi-rate").textContent = rate + "%";
+  $("#kpi-existing").textContent = `Zaten kalorili: ${ist.zaten_kalorili}`;
+  $("#kpi-review").textContent = ist.inceleme;
+  $("#kpi-missing").textContent = ist.bulunamayan;
+
+  /* Bulunamayanlar */
+  const missingPanel = $("#missing-panel");
+  const missingChips = $("#missing-chips");
+  if (data.bulunamayanlar.length > 0) {
+    missingPanel.hidden = false;
+    missingChips.innerHTML = data.bulunamayanlar
+      .map(
+        (name) =>
+          `<div class="missing-chip">
+             <span>${escapeHtml(name)}</span>
+             <button class="btn btn-primary btn-sm" data-add-missing="${escapeHtml(name)}" type="button">+ Ekle</button>
+           </div>`
+      )
+      .join("");
+    missingChips.querySelectorAll("[data-add-missing]").forEach((btn) => {
+      btn.addEventListener("click", () => openDishModal(btn.dataset.addMissing, "", "ANA"));
+    });
+  } else {
+    missingPanel.hidden = true;
+  }
+
+  /* Inceleme Onerileri */
+  const reviewPanel = $("#review-panel");
+  const reviewList = $("#review-list");
+  if (data.inceleme_onerileri.length > 0) {
+    reviewPanel.hidden = false;
+    reviewList.innerHTML = data.inceleme_onerileri
+      .map(
+        (r) =>
+          `<div class="review-item">
+             <span><strong>${escapeHtml(r.orijinal)}</strong> → ${escapeHtml(r.eslesen)} (${r.kalori} kcal)</span>
+             <span class="badge badge-amber">${escapeHtml(r.tur)} • %${r.guven}</span>
+           </div>`
+      )
+      .join("");
+  } else {
+    reviewPanel.hidden = true;
+  }
+
+  renderPreviewTable();
+}
+
+function renderPreviewTable() {
+  if (!state.lastResult) return;
+  const { detaylar } = state.lastResult;
+  const filter = state.tableFilter;
+  const table = $("#menu-table");
+
+  const htmlRows = detaylar.map((row) => {
+    const cells = row.map((cell) => {
+      if (cell.tip === "bos") return "<td></td>";
+      let cls = "cell-" + cell.tip;
+      if (filter !== "all" && cell.tip !== "tarih" && cell.tip !== "baslik" && cell.tip !== filter) {
+        cls += " cell-dim";
+      }
+      let title = "";
+      if (cell.tur) {
+        title = `Eşleşme: ${cell.tur} (%${cell.guven}) | Orijinal: ${cell.orijinal}`;
+      } else if (cell.tip === "bulunamadi") {
+        title = "Sözlüğe eklemek için tıklayın";
+      }
+      const clickAttr = cell.tip === "bulunamadi" ? `data-quick-add="${escapeHtml(cell.orijinal)}"` : "";
+      return `<td class="${cls}" title="${escapeHtml(title)}" ${clickAttr}>${escapeHtml(cell.metin)}</td>`;
+    });
+    return `<tr>${cells.join("")}</tr>`;
+  });
+
+  table.innerHTML = `<tbody>${htmlRows.join("")}</tbody>`;
+  table.querySelectorAll("[data-quick-add]").forEach((td) => {
+    td.addEventListener("click", () => openDishModal(td.dataset.quickAdd, "", "ANA"));
+  });
+}
+
+$$("#table-filters .pill-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    $$("#table-filters .pill-btn").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    state.tableFilter = btn.dataset.filter;
+    renderPreviewTable();
+  });
+});
+
+/* Gunluk Ozet & Grafik */
+function renderReport(data) {
+  const gunler = data.gunler || [];
+  if (gunler.length === 0) {
+    $("#report-empty").hidden = false;
+    $("#report-content").hidden = true;
+    return;
+  }
+  $("#report-empty").hidden = true;
+  $("#report-content").hidden = false;
+
+  const totals = gunler.map((g) => g.toplam_kalori);
+  const maxVal = Math.max(...totals);
+  const minVal = Math.min(...totals);
+  const avgVal = Math.round(totals.reduce((a, b) => a + b, 0) / totals.length);
+  const maxDay = gunler.find((g) => g.toplam_kalori === maxVal);
+  const minDay = gunler.find((g) => g.toplam_kalori === minVal);
+
+  $("#rep-days").textContent = gunler.length;
+  $("#rep-avg").textContent = avgVal + " kcal";
+  $("#rep-max").textContent = maxVal + " kcal";
+  $("#rep-max-date").textContent = maxDay ? maxDay.tarih : "—";
+  $("#rep-min").textContent = minVal + " kcal";
+  $("#rep-min-date").textContent = minDay ? minDay.tarih : "—";
+
+  $("#daily-chart").innerHTML = gunler
+    .map((g) => {
+      const pct = maxVal > 0 ? Math.max(6, Math.round((g.toplam_kalori / maxVal) * 100)) : 0;
+      return `
+        <div class="chart-row">
+          <div class="chart-label" title="${escapeHtml(g.tarih)}">${escapeHtml(g.tarih)}</div>
+          <div class="chart-bar-track">
+            <div class="chart-bar-fill" style="width:${pct}%"></div>
+          </div>
+          <div class="chart-val"><strong>${g.toplam_kalori} kcal</strong> (${g.yemek_sayisi} yemek)</div>
+        </div>
+      `;
+    })
+    .join("");
+}
+
+/* Disa Aktarma (Excel & CSV) */
+async function exportFile(format) {
+  if (!state.lastResult) return;
+  const baseName = state.fileName.replace(/\.(xlsx|csv)$/i, "") || "aylik_menu";
+  const suggested = `${baseName}_kalorili.${format}`;
+
+  const res = await fetch(`/api/export/${format}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      grid: state.lastResult.grid,
+      sheet_name: state.sheetName,
+      filename: suggested,
+    }),
+  });
+
+  if (!res.ok) {
+    showToast("Dışa aktarma başarısız oldu.");
+    return;
+  }
+
+  /* Eger Windows native pywebview icindeysek native Kaydet penceresi kullanilmis olabilir */
+  const ctype = res.headers.get("Content-Type") || "";
+  if (ctype.includes("application/json")) {
+    const info = await res.json();
+    if (info.saved_path) {
+      showToast("Kaydedildi: " + info.saved_path);
+    }
+    return;
+  }
+
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = suggested;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  showToast("İndirildi: " + suggested);
+}
+
+$("#btn-export-xlsx").addEventListener("click", () => exportFile("xlsx"));
+$("#btn-export-csv").addEventListener("click", () => exportFile("csv"));
+
+/* Sozluk Yonetimi */
+async function loadDictionary() {
+  const res = await fetch("/api/dictionary");
+  const data = await res.json();
+  state.dictionary = data.items || [];
+  $("#dict-count-badge").textContent = state.dictionary.length;
+  $("#settings-menu-path").textContent = data.path || "menu.txt";
+  renderDictionary();
+}
+
+function catBadge(cat) {
+  if (cat === "CORBA") return `<span class="badge badge-blue">Çorba</span>`;
+  if (cat === "YARDIMCI") return `<span class="badge badge-amber">Yardımcı</span>`;
+  return `<span class="badge badge-green">Ana Yemek</span>`;
+}
+
+function renderDictionary() {
+  const q = ($("#dict-search").value || "").toLowerCase().trim();
+  const filtered = state.dictionary.filter((item) => {
+    if (state.dictCat !== "ALL" && item.kategori !== state.dictCat) return false;
+    if (q && !item.ad.toLowerCase().includes(q) && !item.norm_ad.includes(q)) return false;
+    return true;
+  });
+
+  const tbody = $("#dict-tbody");
+  tbody.innerHTML = filtered
+    .map(
+      (item) => `
+      <tr>
+        <td><strong>${escapeHtml(item.ad)}</strong></td>
+        <td>${catBadge(item.kategori)}</td>
+        <td>${item.kalori} kcal</td>
+        <td style="text-align:right;">
+          <button class="btn btn-secondary btn-sm" data-edit="${escapeHtml(item.norm_ad)}" type="button">Düzenle</button>
+          <button class="btn btn-danger-ghost btn-sm" data-del="${escapeHtml(item.norm_ad)}" type="button">Sil</button>
+        </td>
+      </tr>`
+    )
+    .join("");
+
+  tbody.querySelectorAll("[data-edit]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const item = state.dictionary.find((x) => x.norm_ad === btn.dataset.edit);
+      if (item) openDishModal(item.ad, item.kalori, item.kategori, true);
+    });
+  });
+
+  tbody.querySelectorAll("[data-del]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const item = state.dictionary.find((x) => x.norm_ad === btn.dataset.del);
+      if (!item || !confirm(`'${item.ad}' kaydını sözlükten silmek istiyor musunuz?`)) return;
+      const res = await fetch("/api/dictionary/delete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ norm_ad: item.norm_ad }),
+      });
+      if (res.ok) {
+        showToast("Silindi: " + item.ad);
+        await loadDictionary();
+        if (state.fileBase64) await processCurrentFile();
+      }
+    });
+  });
+}
+
+$("#dict-search").addEventListener("input", renderDictionary);
+$$("#dict-cat-filters .pill-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    $$("#dict-cat-filters .pill-btn").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    state.dictCat = btn.dataset.cat;
+    renderDictionary();
+  });
+});
+
+/* Modal */
+const modal = $("#dish-modal");
+function openDishModal(name = "", cal = "", cat = "ANA", isEdit = false) {
+  $("#modal-title").textContent = isEdit ? "Yemeği Düzenle" : "Yeni Yemek Ekle";
+  $("#dish-name").value = name;
+  $("#dish-cal").value = cal;
+  $("#dish-cat").value = cat;
+  modal.hidden = false;
+  setTimeout(() => ($("#dish-cal").value ? $("#dish-name").focus() : $("#dish-cal").focus()), 20);
+}
+
+function closeDishModal() {
+  modal.hidden = true;
+}
+
+$("#btn-open-add-dish").addEventListener("click", () => openDishModal());
+$("#modal-close").addEventListener("click", closeDishModal);
+$("#modal-cancel").addEventListener("click", closeDishModal);
+modal.addEventListener("click", (e) => { if (e.target === modal) closeDishModal(); });
+
+$("#dish-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const ad = $("#dish-name").value.trim();
+  const kalori = parseInt($("#dish-cal").value, 10);
+  const kategori = $("#dish-cat").value;
+
+  const res = await fetch("/api/dictionary/save", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ad, kalori, kategori }),
+  });
+  const data = await res.json();
+  if (!res.ok || data.error) {
+    showToast("Hata: " + (data.error || "Kaydedilemedi."));
+    return;
+  }
+  closeDishModal();
+  showToast(`'${ad}' (${kalori} kcal) sözlüğe kaydedildi.`);
+  await loadDictionary();
+  if (state.fileBase64) await processCurrentFile();
+});
+
+/* Ayarlar */
+$("#opt-standardize").addEventListener("change", (e) => {
+  state.standardize = e.target.checked;
+  if (state.fileBase64) processCurrentFile();
+});
+
+$("#opt-threshold").addEventListener("input", (e) => {
+  state.threshold = parseInt(e.target.value, 10);
+  $("#opt-threshold-val").textContent = state.threshold + "%";
+});
+$("#opt-threshold").addEventListener("change", () => {
+  if (state.fileBase64) processCurrentFile();
+});
+
+/* Baslangic */
+loadDictionary();

@@ -1,0 +1,20 @@
+# Derlenen ikili dosyalar ve debug sembolleri (macOS / C)
+menu_kalori
+test_menu_kalori
+kalori_hesapla
+mac/menu_kalori
+mac/test_menu_kalori
+*.o
+*.dSYM/
+
+# Windows PyInstaller ve Python gecici dosyalari
+windows/build/
+windows/dist/
+windows/data/
+windows/*.spec
+__pycache__/
+*.py[cod]
+
+# Ortam degiskenleri ve sistem dosyalari
+.env
+.DS_Store

@@ -1,0 +1,82 @@
+name: Build Mac & Windows Apps
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-mac:
+    name: Build macOS (menu_kalori)
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run C tests
+        working-directory: mac
+        run: make test
+
+      - name: Build macOS binary
+        working-directory: mac
+        run: make
+
+      - name: Package macOS release
+        run: |
+          mkdir -p dist-mac
+          cp mac/menu_kalori dist-mac/
+          cp mac/kur_ve_calistir.command dist-mac/
+          cp menu.txt dist-mac/
+          chmod +x dist-mac/menu_kalori dist-mac/kur_ve_calistir.command
+
+      - name: Upload macOS artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MenuKalori-Mac
+          path: dist-mac/
+
+  build-windows:
+    name: Build Windows (MenuKalori.exe)
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run engine tests
+        run: python -m unittest discover -s windows/tests -v
+
+      - name: Install Windows desktop packaging tools
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r windows/requirements-windows.txt
+
+      - name: Bundle menu.txt and build MenuKalori.exe
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path windows/data | Out-Null
+          Copy-Item menu.txt windows/data/menu.txt -Force
+          Push-Location windows
+          python -m PyInstaller `
+            --noconfirm `
+            --clean `
+            --onefile `
+            --windowed `
+            --name "MenuKalori" `
+            --icon "assets/icon.ico" `
+            --add-data "ui;ui" `
+            --add-data "data/menu.txt;data" `
+            app.py
+          Pop-Location
+
+      - name: Upload MenuKalori.exe artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MenuKalori-Windows
+          path: windows/dist/MenuKalori.exe
