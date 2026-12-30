@@ -10,7 +10,6 @@ Yemek menülerindeki (CSV / Excel) kalorileri yerel `menu.txt` veritabanı üzer
 | `windows/` | **Windows** masaüstü uygulaması (Python + PyWebView arayüzü ve `.exe` derleyici) |
 | `web/` | **Mac & Windows** için kurulum gerektirmeyen tek dosyalık çevrimdışı web sürümü (`index.html`) |
 | `menu.txt` | Tüm sürümlerin ortak kullandığı yemek ve kalori veritabanı |
-| `ornekler/` | Örnek menü CSV / XLSX dosyaları |
 
 ## Kurulum
 

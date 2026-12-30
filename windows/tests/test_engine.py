@@ -48,31 +48,29 @@ class TestMenuKaloriDesktop(unittest.TestCase):
         salata = self.hafiza.eslestir("KARIŞIK SALATA")
         self.assertFalse(salata.bulundu)
 
-    def test_full_july_menu_and_xlsx_roundtrip(self):
-        ham_csv = os.path.join(REPO, "ornekler", "temmuz_2026_ham.csv")
-        if not os.path.exists(ham_csv):
-            ham_csv = os.path.join(REPO, "temmuz_2026_ham.csv")
-        if not os.path.exists(ham_csv):
-            self.skipTest("temmuz_2026_ham.csv mevcut degil")
-
-        with open(ham_csv, "rb") as f:
-            raw = f.read()
-        _, grid = dosya_oku("temmuz_2026_ham.csv", raw)
+    def test_xlsx_and_csv_roundtrip(self):
+        ham_csv = (
+            "01.07.2026 ÇARŞAMBA;02.07.2026 PERŞEMBE\n"
+            "MERCİMEK ÇORBASI;NOHUT\n"
+            "SUC.KURU FASÜLYE;YOĞ. ISPANAK\n"
+            "KARNIYARIK/İMAMBAYILDI;FIRIN BAGET\n"
+        ).encode("utf-8")
+        _, grid = dosya_oku("ornek_menu.csv", ham_csv)
         sonuc = menuyu_isle(self.hafiza, grid)
 
         self.assertEqual(sonuc["istatistik"]["bulunamayan"], 0)
-        self.assertEqual(sonuc["istatistik"]["toplam_eslesen"], 162)
-        self.assertEqual(len(sonuc["gunler"]), 31)
+        self.assertEqual(sonuc["istatistik"]["toplam_eslesen"], 6)
+        self.assertEqual(len(sonuc["gunler"]), 2)
 
         # XLSX uret ve geri oku
-        xlsx_bytes = xlsx_olustur(sonuc["grid"], "TEMMUZ 2026")
+        xlsx_bytes = xlsx_olustur(sonuc["grid"], "TEST MENU")
         sayfa, geri_grid = xlsx_oku(xlsx_bytes)
-        self.assertEqual(sayfa, "TEMMUZ 2026")
+        self.assertEqual(sayfa, "TEST MENU")
         self.assertEqual(len(geri_grid), len(sonuc["grid"]))
 
         # Zaten kalorili XLSX tekrar islendiginde cift kalori eklenmemeli
         tekrar = menuyu_isle(self.hafiza, geri_grid)
-        self.assertEqual(tekrar["istatistik"]["zaten_kalorili"], 162)
+        self.assertEqual(tekrar["istatistik"]["zaten_kalorili"], 6)
         self.assertEqual(tekrar["istatistik"]["toplam_eslesen"], 0)
 
         # CSV uretimi UTF-8 BOM icermeli
