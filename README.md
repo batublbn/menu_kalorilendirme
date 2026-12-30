@@ -2,12 +2,14 @@
 
 Yemek menülerindeki (CSV / Excel) kalorileri yerel `menu.txt` veritabanı üzerinden çevrimdışı ve otomatik olarak hesaplayan uygulama.
 
+- **Figma Tasarım Dosyası (Windows 11 & macOS UI):** https://www.figma.com/design/pRSgW3pmIyNltsiXZBFtP6
+
 ## Klasör Yapısı
 
 | Klasör / Dosya | Açıklama |
 | --- | --- |
-| `mac/` | **macOS** uygulaması (C ile yazılmış yerel terminal aracı, `Makefile`, testler ve başlatıcı) |
-| `windows/` | **Windows** masaüstü uygulaması (Python + PyWebView arayüzü ve `.exe` derleyici) |
+| `mac/` | **macOS** sürümü: C terminal motoru (`menu_kalori`), `Makefile`, testler, terminal başlatıcısı (`kur_ve_calistir.command`) ve macOS arayüz başlatıcısı (`arayuz_baslat.command`) |
+| `windows/` | **Windows 11** masaüstü uygulaması (Figma ile senkronize arayüz, Python + PyWebView ve `.exe` derleyici) |
 | `web/` | **Mac & Windows** için kurulum gerektirmeyen tek dosyalık çevrimdışı web sürümü (`index.html`) |
 | `menu.txt` | Tüm sürümlerin ortak kullandığı yemek ve kalori veritabanı |
 
@@ -17,19 +19,21 @@ Depoyu bilgisayarınıza indirin (**Code → Download ZIP** ile indirip klasöre
 
 ### macOS (`mac/`)
 
-1. Bilgisayarınızda derleyici araçları kurulu değilse Terminal'de bir kez çalıştırın:
-   ```bash
-   xcode-select --install
-   ```
-2. `mac/kur_ve_calistir.command` dosyasına çift tıklayın **veya** Terminal üzerinden derleyip başlatın:
-   ```bash
-   cd mac
-   make
-   ./menu_kalori
-   ```
-3. CSV dosyanızı Terminal penceresine sürükleyip bırakın ve `Enter` tuşuna basın.
-   - Testleri çalıştırmak için `mac` klasöründe `make test` komutunu kullanabilirsiniz.
-   - macOS'ta grafik arayüz kullanmak isterseniz `web/index.html` dosyasını tarayıcıda açabilir veya `python3 windows/app.py` çalıştırabilirsiniz.
+- **Grafik Arayüz (Figma macOS Tasarımı):**
+  1. `mac/arayuz_baslat.command` dosyasına çift tıklayın (veya Terminal'de `python3 windows/app.py --platform macos` çalıştırın).
+  2. Uygulama macOS birleşik araç çubuğu ve kenar çubuğu görünümüyle otomatik açılır; `Cmd+O` ile menü seçebilir, `Cmd+F` ile sözlükte arama yapabilirsiniz.
+- **Terminal / C Uygulaması (`menu_kalori`):**
+  1. Bilgisayarınızda derleyici araçları kurulu değilse Terminal'de bir kez çalıştırın:
+     ```bash
+     xcode-select --install
+     ```
+  2. `mac/kur_ve_calistir.command` dosyasına çift tıklayın **veya** Terminal üzerinden derleyip başlatın:
+     ```bash
+     cd mac
+     make
+     ./menu_kalori
+     ```
+  3. CSV dosyanızı Terminal penceresine sürükleyip bırakın ve `Enter` tuşuna basın (`make test` ile testleri çalıştırabilirsiniz).
 
 ### Windows (`windows/`)
 
@@ -51,4 +55,4 @@ Depoyu bilgisayarınıza indirin (**Code → Download ZIP** ile indirip klasöre
 
 ### Kurulumsuz Tarayıcı Sürümü (Mac ve Windows)
 
-Hiçbir kurulum yapmadan kullanmak için `web/index.html` dosyasına çift tıklayıp herhangi bir tarayıcıda açmanız yeterlidir. `menu.txt` güncellendiğinde `python3 web/build_web.py` komutu ile `web/index.html` yeniden üretilebilir.
+Hiçbir kurulum yapmadan kullanmak için `web/index.html` dosyasına çift tıklayıp herhangi bir tarayıcıda açmanız yeterlidir (işletim sisteminize göre Windows 11 veya macOS görünümünü otomatik seçer; **Ayarlar** sekmesinden manuel değiştirilebilir). `menu.txt` veya arayüz güncellendiğinde `python3 web/build_web.py` komutu ile `web/index.html` yeniden üretilebilir.

@@ -1,4 +1,5 @@
 const state = {
+  activeView: "process",
   fileName: "",
   fileBase64: "",
   sheetName: "MENU",
@@ -8,10 +9,23 @@ const state = {
   tableFilter: "all",
   standardize: true,
   threshold: 85,
+  platformPref: "auto",
 };
 
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+const VIEW_TITLES = {
+  process: "Aylık Menü Kalori Hesaplama",
+  report: "Günlük Kalori Özeti",
+  dictionary: "Yemek Sözlüğü",
+  settings: "Ayarlar & Uygulama Bilgisi",
+};
+
+const ICON_MOON =
+  '<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ICON_SUN =
+  '<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 
 function showToast(msg) {
   const el = $("#toast");
@@ -39,14 +53,116 @@ function arrayBufferToBase64(buffer) {
   return btoa(binary);
 }
 
-/* Navigasyon */
-$$(".nav-item").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    $$(".nav-item").forEach((b) => b.classList.remove("active"));
-    $$(".view").forEach((v) => v.classList.remove("active"));
-    btn.classList.add("active");
-    $("#view-" + btn.dataset.view).classList.add("active");
+/* Platform Algilama & Figma Windows/macOS Arayuz Gecisi */
+function detectOsPlatform() {
+  const ua = ((navigator.platform || "") + " " + (navigator.userAgent || "")).toLowerCase();
+  return ua.includes("mac") ? "macos" : "windows";
+}
+
+function syncMacToolbar() {
+  const titleEl = $("#mac-toolbar-title");
+  const pillEl = $("#mac-toolbar-pill");
+  const exportGroup = $("#mac-export-actions");
+  const addDishBtn = $("#mac-btn-add-dish");
+  if (!titleEl) return;
+
+  titleEl.textContent = VIEW_TITLES[state.activeView] || "Menü Kalori";
+
+  if (state.activeView === "process") {
+    if (state.fileName) {
+      pillEl.textContent = state.fileName;
+      pillEl.hidden = false;
+    } else {
+      pillEl.hidden = true;
+    }
+    exportGroup.hidden = !state.lastResult;
+    addDishBtn.hidden = true;
+  } else if (state.activeView === "report") {
+    const gunSayisi = state.lastResult && state.lastResult.gunler ? state.lastResult.gunler.length : 0;
+    if (gunSayisi > 0) {
+      pillEl.textContent = `${state.sheetName} • ${gunSayisi} Gün`;
+      pillEl.hidden = false;
+    } else {
+      pillEl.hidden = true;
+    }
+    exportGroup.hidden = true;
+    addDishBtn.hidden = true;
+  } else if (state.activeView === "dictionary") {
+    pillEl.textContent = `menu.txt • ${state.dictionary.length} kayıt`;
+    pillEl.hidden = false;
+    exportGroup.hidden = true;
+    addDishBtn.hidden = false;
+  } else {
+    pillEl.hidden = true;
+    exportGroup.hidden = true;
+    addDishBtn.hidden = true;
+  }
+}
+
+function applyPlatform(pref) {
+  state.platformPref = pref;
+  const resolved = pref === "auto" ? detectOsPlatform() : pref;
+  document.documentElement.setAttribute("data-platform", resolved);
+  localStorage.setItem("mk-platform", pref);
+
+  const isMac = resolved === "macos";
+  const badge = $("#brand-badge");
+  if (badge) badge.textContent = isMac ? "macOS • Çevrimdışı" : "Çevrimdışı • Ücretsiz";
+
+  const pickBtn = $("#btn-pick-file");
+  if (pickBtn) {
+    if (state.lastResult) {
+      pickBtn.textContent = isMac ? "Finder’dan Seç (Cmd+O)" : "Dosya Değiştir";
+      pickBtn.className = "btn btn-secondary";
+    } else {
+      pickBtn.textContent = isMac ? "Finder’dan Seç (Cmd+O)" : "Dosya Seç";
+      pickBtn.className = "btn btn-primary";
+    }
+  }
+
+  const dzTitle = $("#dropzone-title");
+  if (dzTitle && !state.lastResult) {
+    dzTitle.textContent = isMac
+      ? "Excel (.xlsx) veya CSV dosyasını Finder’dan buraya sürükleyin"
+      : "Excel (.xlsx) veya CSV dosyasını buraya sürükleyip bırakın";
+  }
+
+  const search = $("#dict-search");
+  if (search) {
+    search.placeholder = isMac
+      ? "Ara (Cmd+F): mercimek, köfte, börek..."
+      : "Yemek adı ara (ör. mercimek, köfte, börek)...";
+  }
+
+  $$("#platform-switcher .pill-btn").forEach((b) => {
+    b.classList.toggle("active", b.dataset.platformOpt === pref);
   });
+
+  syncMacToolbar();
+}
+
+const urlParams = new URLSearchParams(window.location.search);
+const urlPlatform = urlParams.get("platform");
+const initialPlatform =
+  urlPlatform === "macos" || urlPlatform === "windows"
+    ? urlPlatform
+    : localStorage.getItem("mk-platform") || "auto";
+applyPlatform(initialPlatform);
+
+$$("#platform-switcher .pill-btn").forEach((btn) => {
+  btn.addEventListener("click", () => applyPlatform(btn.dataset.platformOpt));
+});
+
+/* Navigasyon */
+function switchView(viewName) {
+  state.activeView = viewName;
+  $$(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.view === viewName));
+  $$(".view").forEach((v) => v.classList.toggle("active", v.id === "view-" + viewName));
+  syncMacToolbar();
+}
+
+$$(".nav-item").forEach((btn) => {
+  btn.addEventListener("click", () => switchView(btn.dataset.view));
 });
 
 /* Tema degistirme */
@@ -55,7 +171,7 @@ applyTheme(savedTheme);
 
 function applyTheme(theme) {
   document.documentElement.setAttribute("data-theme", theme);
-  $("#theme-icon").textContent = theme === "dark" ? "☀️" : "🌙";
+  $("#theme-icon").innerHTML = theme === "dark" ? ICON_SUN : ICON_MOON;
   $("#theme-label").textContent = theme === "dark" ? "Açık Tema" : "Koyu Tema";
   localStorage.setItem("mk-theme", theme);
 }
@@ -129,6 +245,7 @@ async function processCurrentFile() {
     state.lastResult = data;
     renderResult(data);
     renderReport(data);
+    applyPlatform(state.platformPref);
     showToast("Menü başarıyla işlendi!");
   } catch (err) {
     showToast("Bağlantı hatası: " + err.message);
@@ -136,21 +253,27 @@ async function processCurrentFile() {
 }
 
 $("#btn-reprocess").addEventListener("click", processCurrentFile);
+$("#mac-btn-reprocess").addEventListener("click", processCurrentFile);
 
 function renderResult(data) {
   const ist = data.istatistik;
   const totalProcessed = ist.toplam_eslesen + ist.zaten_kalorili + ist.bulunamayan;
   const matchedAll = ist.toplam_eslesen + ist.zaten_kalorili;
-  const rate = totalProcessed > 0 ? Math.round((matchedAll / totalProcessed) * 100) : 100;
+  const rate = totalProcessed > 0 ? Math.round((matchedAll / totalProcessed) * 1000) / 10 : 100;
+  const dayCount = (data.gunler || []).length;
 
   dropzone.classList.add("compact");
+  $("#dropzone-title").textContent = "Aktif Menü Dosyası Yüklendi";
+  $("#dropzone-sub").textContent = `${dayCount} gün • ${matchedAll} yemek 100g kalori değerleriyle eşleştirildi`;
+
   const pill = $("#active-file-pill");
-  pill.textContent = "📄 " + state.fileName;
+  pill.textContent = dayCount > 0 ? `${state.fileName} • ${dayCount} gün` : state.fileName;
   pill.hidden = false;
 
   $("#export-actions").hidden = false;
   $("#kpi-grid").hidden = false;
   $("#preview-card").hidden = false;
+  $("#preview-title").textContent = `Menü Önizlemesi — ${state.sheetName}`;
 
   $("#kpi-total").textContent = matchedAll;
   $("#kpi-breakdown").textContent = `Tam: ${ist.tam} • Kısaltma: ${ist.kisaltma} • Kelime: ${ist.kelime} • Yazım: ${ist.benzerlik}`;
@@ -199,6 +322,7 @@ function renderResult(data) {
   }
 
   renderPreviewTable();
+  syncMacToolbar();
 }
 
 function renderPreviewTable() {
@@ -241,7 +365,7 @@ $$("#table-filters .pill-btn").forEach((btn) => {
   });
 });
 
-/* Gunluk Ozet & Grafik */
+/* Gunluk Ozet & Dikey Sutun Grafigi (Figma Screen 2) */
 function renderReport(data) {
   const gunler = data.gunler || [];
   if (gunler.length === 0) {
@@ -266,20 +390,22 @@ function renderReport(data) {
   $("#rep-min").textContent = minVal + " kcal";
   $("#rep-min-date").textContent = minDay ? minDay.tarih : "—";
 
-  $("#daily-chart").innerHTML = gunler
+  const barsHtml = gunler
     .map((g) => {
-      const pct = maxVal > 0 ? Math.max(6, Math.round((g.toplam_kalori / maxVal) * 100)) : 0;
+      const h = maxVal > 0 ? Math.max(24, Math.round((g.toplam_kalori / maxVal) * 210)) : 24;
+      const isPeak = g.toplam_kalori === maxVal;
+      const shortDate = String(g.tarih || "").split(" ")[0].slice(0, 5) || g.tarih;
       return `
-        <div class="chart-row">
-          <div class="chart-label" title="${escapeHtml(g.tarih)}">${escapeHtml(g.tarih)}</div>
-          <div class="chart-bar-track">
-            <div class="chart-bar-fill" style="width:${pct}%"></div>
-          </div>
-          <div class="chart-val"><strong>${g.toplam_kalori} kcal</strong> (${g.yemek_sayisi} yemek)</div>
+        <div class="chart-bar-col${isPeak ? " is-peak" : ""}" title="${escapeHtml(g.tarih)}: ${g.toplam_kalori} kcal (${g.yemek_sayisi} yemek)">
+          <span class="chart-bar-num">${g.toplam_kalori}</span>
+          <div class="chart-bar-stem" style="height:${h}px"></div>
+          <span class="chart-bar-day">${escapeHtml(shortDate)}</span>
         </div>
       `;
     })
     .join("");
+
+  $("#daily-chart").innerHTML = `<div class="chart-plot">${barsHtml}</div>`;
 }
 
 /* Disa Aktarma (Excel & CSV) */
@@ -303,7 +429,6 @@ async function exportFile(format) {
     return;
   }
 
-  /* Eger Windows native pywebview icindeysek native Kaydet penceresi kullanilmis olabilir */
   const ctype = res.headers.get("Content-Type") || "";
   if (ctype.includes("application/json")) {
     const info = await res.json();
@@ -327,6 +452,8 @@ async function exportFile(format) {
 
 $("#btn-export-xlsx").addEventListener("click", () => exportFile("xlsx"));
 $("#btn-export-csv").addEventListener("click", () => exportFile("csv"));
+$("#mac-btn-export-xlsx").addEventListener("click", () => exportFile("xlsx"));
+$("#mac-btn-export-csv").addEventListener("click", () => exportFile("csv"));
 
 /* Sozluk Yonetimi */
 async function loadDictionary() {
@@ -336,6 +463,7 @@ async function loadDictionary() {
   $("#dict-count-badge").textContent = state.dictionary.length;
   $("#settings-menu-path").textContent = data.path || "menu.txt";
   renderDictionary();
+  syncMacToolbar();
 }
 
 function catBadge(cat) {
@@ -359,7 +487,7 @@ function renderDictionary() {
       <tr>
         <td><strong>${escapeHtml(item.ad)}</strong></td>
         <td>${catBadge(item.kategori)}</td>
-        <td>${item.kalori} kcal</td>
+        <td class="dict-cal">${item.kalori} kcal</td>
         <td style="text-align:right;">
           <button class="btn btn-secondary btn-sm" data-edit="${escapeHtml(item.norm_ad)}" type="button">Düzenle</button>
           <button class="btn btn-danger-ghost btn-sm" data-del="${escapeHtml(item.norm_ad)}" type="button">Sil</button>
@@ -419,6 +547,7 @@ function closeDishModal() {
 }
 
 $("#btn-open-add-dish").addEventListener("click", () => openDishModal());
+$("#mac-btn-add-dish").addEventListener("click", () => openDishModal());
 $("#modal-close").addEventListener("click", closeDishModal);
 $("#modal-cancel").addEventListener("click", closeDishModal);
 modal.addEventListener("click", (e) => { if (e.target === modal) closeDishModal(); });
@@ -443,6 +572,25 @@ $("#dish-form").addEventListener("submit", async (e) => {
   showToast(`'${ad}' (${kalori} kcal) sözlüğe kaydedildi.`);
   await loadDictionary();
   if (state.fileBase64) await processCurrentFile();
+});
+
+/* Klavye Kisayollari (Cmd/Ctrl+O, Cmd/Ctrl+F, Esc) */
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !modal.hidden) {
+    closeDishModal();
+    return;
+  }
+  const mod = e.metaKey || e.ctrlKey;
+  if (!mod) return;
+  if (e.key.toLowerCase() === "o") {
+    e.preventDefault();
+    switchView("process");
+    fileInput.click();
+  } else if (e.key.toLowerCase() === "f") {
+    e.preventDefault();
+    switchView("dictionary");
+    $("#dict-search").focus();
+  }
 });
 
 /* Ayarlar */

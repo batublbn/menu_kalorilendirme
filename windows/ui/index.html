@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr" data-theme="light">
+<html lang="tr" data-theme="light" data-platform="windows">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,7 +8,7 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- Sol Kenar Cubugu -->
+    <!-- Sol Kenar Cubugu (Windows 11 & macOS uyumlu) -->
     <aside class="sidebar">
       <div class="brand">
         <div class="brand-logo" aria-hidden="true">
@@ -33,255 +33,330 @@
         </div>
         <div class="brand-text">
           <div class="brand-title">Menü Kalori</div>
-          <div class="brand-badge">Çevrimdışı • Ücretsiz</div>
+          <div class="brand-badge" id="brand-badge">Çevrimdışı • Ücretsiz</div>
         </div>
       </div>
 
+      <div class="nav-section-label">UYGULAMA</div>
+
       <nav class="nav">
-        <button class="nav-item active" data-view="process">
-          <span class="nav-icon">📋</span>
+        <button class="nav-item active" data-view="process" type="button">
+          <span class="nav-dot" aria-hidden="true"></span>
           <span>Menü İşle</span>
         </button>
-        <button class="nav-item" data-view="report">
-          <span class="nav-icon">📊</span>
+        <button class="nav-item" data-view="report" type="button">
+          <span class="nav-dot" aria-hidden="true"></span>
           <span>Günlük Özet</span>
         </button>
-        <button class="nav-item" data-view="dictionary">
-          <span class="nav-icon">📖</span>
+        <button class="nav-item" data-view="dictionary" type="button">
+          <span class="nav-dot" aria-hidden="true"></span>
           <span>Yemek Sözlüğü</span>
           <span class="nav-count" id="dict-count-badge">0</span>
         </button>
-        <button class="nav-item" data-view="settings">
-          <span class="nav-icon">⚙️</span>
+        <button class="nav-item" data-view="settings" type="button">
+          <span class="nav-dot" aria-hidden="true"></span>
           <span>Ayarlar</span>
         </button>
       </nav>
 
+      <!-- macOS Yerel Motor Karti (sadece macOS gorunumunde aktif) -->
+      <div class="mac-engine-card" id="mac-engine-card">
+        <div class="mac-engine-head">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 17l6-5-6-5M12 19h8" stroke="#16A34A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>menu_kalori (C11)</span>
+        </div>
+        <div class="mac-engine-sub">macOS yerel motor hazır • Cmd+O</div>
+      </div>
+
       <div class="sidebar-footer">
         <button class="theme-btn" id="theme-toggle" type="button">
-          <span id="theme-icon">🌙</span>
+          <span class="theme-icon-wrap" id="theme-icon" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
           <span id="theme-label">Koyu Tema</span>
         </button>
         <div class="privacy-note">
-          🔒 Veriler cihazınızdan çıkmaz.<br/>Ücretli API kullanılmaz.
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="5" y="11" width="14" height="10" rx="2" stroke="currentColor" stroke-width="2"/>
+            <path d="M8 11V7a4 4 0 0 1 8 0v4" stroke="currentColor" stroke-width="2"/>
+          </svg>
+          <span id="privacy-text">Veriler cihazınızdan çıkmaz.<br/>Ücretli API kullanılmaz.</span>
         </div>
       </div>
     </aside>
 
-    <!-- Ana Icerik Alani -->
-    <main class="main-content">
-      <!-- GORUNUM 1: MENU ISLE -->
-      <section class="view active" id="view-process">
-        <header class="page-header">
-          <div>
-            <h1>Aylık Menü Kalori Hesaplama</h1>
-            <p class="subtitle">Excel (.xlsx) veya CSV menü dosyanızı yükleyin; 100g kalori değerleri anında işlensin.</p>
-          </div>
-          <div class="header-actions" id="export-actions" hidden>
-            <button class="btn btn-secondary" id="btn-reprocess" type="button">↻ Yeniden İşle</button>
-            <button class="btn btn-secondary" id="btn-export-csv" type="button">⬇ CSV İndir</button>
-            <button class="btn btn-primary" id="btn-export-xlsx" type="button">⬇ Excel (.xlsx) İndir</button>
-          </div>
-        </header>
-
-        <!-- Yukleme Alani -->
-        <div class="dropzone" id="dropzone">
-          <input type="file" id="file-input" accept=".xlsx,.csv" hidden />
-          <div class="dropzone-icon">📂</div>
-          <div class="dropzone-title">Excel (.xlsx) veya CSV dosyasını buraya sürükleyip bırakın</div>
-          <div class="dropzone-sub">veya bilgisayarınızdan dosya seçmek için tıklayın</div>
-          <div class="dropzone-buttons">
-            <button class="btn btn-primary" id="btn-pick-file" type="button">Dosya Seç</button>
-          </div>
-          <div class="file-pill" id="active-file-pill" hidden></div>
+    <!-- Sag Panel: macOS Birlesik Arac Cubugu + Ana Icerik -->
+    <div class="content-pane">
+      <header class="mac-toolbar" id="mac-toolbar">
+        <div class="mac-toolbar-left">
+          <span class="mac-toolbar-title" id="mac-toolbar-title">Aylık Menü Kalori Hesaplama</span>
+          <span class="mac-toolbar-pill" id="mac-toolbar-pill" hidden></span>
         </div>
-
-        <!-- KPI Kartlari -->
-        <div class="kpi-grid" id="kpi-grid" hidden>
-          <div class="kpi-card">
-            <div class="kpi-label">İşlenen Yemek</div>
-            <div class="kpi-value" id="kpi-total">0</div>
-            <div class="kpi-meta" id="kpi-breakdown">Tam: 0 • Kısaltma: 0</div>
+        <div class="mac-toolbar-actions" id="mac-toolbar-actions">
+          <div class="mac-process-actions" id="mac-export-actions" hidden>
+            <button class="btn btn-secondary btn-toolbar" id="mac-btn-reprocess" type="button">Yeniden İşle</button>
+            <button class="btn btn-secondary btn-toolbar" id="mac-btn-export-csv" type="button">CSV İndir</button>
+            <button class="btn btn-primary btn-toolbar" id="mac-btn-export-xlsx" type="button">Excel (.xlsx) İndir</button>
           </div>
-          <div class="kpi-card accent-green">
-            <div class="kpi-label">Eşleşme Başarısı</div>
-            <div class="kpi-value" id="kpi-rate">0%</div>
-            <div class="kpi-meta" id="kpi-existing">Zaten kalorili: 0</div>
-          </div>
-          <div class="kpi-card accent-amber">
-            <div class="kpi-label">İnceleme Önerisi</div>
-            <div class="kpi-value" id="kpi-review">0</div>
-            <div class="kpi-meta">Düşük güvenli otomatik düzeltme</div>
-          </div>
-          <div class="kpi-card accent-red">
-            <div class="kpi-label">Bulunamayan</div>
-            <div class="kpi-value" id="kpi-missing">0</div>
-            <div class="kpi-meta">Tek tıkla sözlüğe eklenebilir</div>
-          </div>
+          <button class="btn btn-primary btn-toolbar" id="mac-btn-add-dish" type="button" hidden>+ Yeni Yemek Ekle</button>
         </div>
+      </header>
 
-        <!-- Bulunamayan Yemekler Kutusu -->
-        <div class="alert-panel alert-danger" id="missing-panel" hidden>
-          <div class="alert-header">
-            <strong>Sözlükte Bulunamayan Yemekler</strong>
-            <span class="alert-hint">Bir yemeği sözlüğe eklediğinizde menü otomatik güncellenir.</span>
-          </div>
-          <div class="chip-list" id="missing-chips"></div>
-        </div>
-
-        <!-- Inceleme Onerileri Kutusu -->
-        <div class="alert-panel alert-warning" id="review-panel" hidden>
-          <div class="alert-header">
-            <strong>İnceleme Önerilen Eşleştirmeler</strong>
-            <span class="alert-hint">Otomatik eşleşen ancak gözden geçirmeniz önerilen kayıtlar</span>
-          </div>
-          <div class="review-list" id="review-list"></div>
-        </div>
-
-        <!-- Onizleme Tablosu -->
-        <div class="card" id="preview-card" hidden>
-          <div class="card-header">
+      <main class="main-content">
+        <!-- GORUNUM 1: MENU ISLE -->
+        <section class="view active" id="view-process">
+          <header class="page-header win-page-header">
             <div>
-              <h2 id="preview-title">Menü Önizlemesi</h2>
-              <span class="card-sub">Hücrelerin üzerine gelerek eşleşme türünü ve güven skorunu görebilirsiniz.</span>
+              <h1>Aylık Menü Kalori Hesaplama</h1>
+              <p class="subtitle">Excel (.xlsx) veya CSV menü dosyanızı yükleyin; 100g kalori değerleri anında işlensin.</p>
             </div>
-            <div class="filter-group" id="table-filters">
-              <button class="pill-btn active" data-filter="all" type="button">Tümü</button>
-              <button class="pill-btn" data-filter="inceleme" type="button">İnceleme</button>
-              <button class="pill-btn" data-filter="bulunamadi" type="button">Bulunamayan</button>
+            <div class="header-actions" id="export-actions" hidden>
+              <button class="btn btn-secondary" id="btn-reprocess" type="button">Yeniden İşle</button>
+              <button class="btn btn-secondary" id="btn-export-csv" type="button">CSV İndir</button>
+              <button class="btn btn-primary" id="btn-export-xlsx" type="button">Excel (.xlsx) İndir</button>
+            </div>
+          </header>
+
+          <!-- Yukleme Alani (Figma Dropzone) -->
+          <div class="dropzone" id="dropzone">
+            <input type="file" id="file-input" accept=".xlsx,.csv" hidden />
+            <div class="dropzone-lead">
+              <div class="dropzone-icon-box" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" stroke="#16A34A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <div class="dropzone-copy">
+                <div class="dropzone-title" id="dropzone-title">Excel (.xlsx) veya CSV dosyasını buraya sürükleyip bırakın</div>
+                <div class="dropzone-sub" id="dropzone-sub">veya bilgisayarınızdan dosya seçmek için tıklayın</div>
+              </div>
+              <div class="file-pill" id="active-file-pill" hidden></div>
+            </div>
+            <div class="dropzone-buttons">
+              <button class="btn btn-primary" id="btn-pick-file" type="button">Dosya Seç</button>
             </div>
           </div>
-          <div class="table-wrap">
-            <table class="menu-table" id="menu-table"></table>
-          </div>
-        </div>
-      </section>
 
-      <!-- GORUNUM 2: GUNLUK OZET -->
-      <section class="view" id="view-report">
-        <header class="page-header">
-          <div>
-            <h1>Günlük Kalori Özeti & Grafik</h1>
-            <p class="subtitle">Yüklenen menüdeki her gün için 100g porsiyon toplamları ve ortalamaları.</p>
-          </div>
-        </header>
-
-        <div class="empty-state" id="report-empty">
-          <div class="empty-icon">📊</div>
-          <h3>Henüz işlenmiş bir menü yok</h3>
-          <p>Günlük kalori grafiğini görmek için önce <strong>Menü İşle</strong> sekmesinden bir dosya yükleyin.</p>
-        </div>
-
-        <div id="report-content" hidden>
-          <div class="kpi-grid">
+          <!-- KPI Kartlari -->
+          <div class="kpi-grid" id="kpi-grid" hidden>
             <div class="kpi-card">
-              <div class="kpi-label">Toplam Gün</div>
-              <div class="kpi-value" id="rep-days">0</div>
-              <div class="kpi-meta">Aktif menü günü</div>
+              <div class="kpi-label">İşlenen Yemek</div>
+              <div class="kpi-value" id="kpi-total">0</div>
+              <div class="kpi-meta" id="kpi-breakdown">Tam: 0 • Kısaltma: 0</div>
             </div>
             <div class="kpi-card accent-green">
-              <div class="kpi-label">Günlük Ortalama</div>
-              <div class="kpi-value" id="rep-avg">0 kcal</div>
-              <div class="kpi-meta">Günlük porsiyon toplamı ort.</div>
+              <div class="kpi-label">Eşleşme Başarısı</div>
+              <div class="kpi-value" id="kpi-rate">0%</div>
+              <div class="kpi-meta" id="kpi-existing">Zaten kalorili: 0</div>
             </div>
             <div class="kpi-card accent-amber">
-              <div class="kpi-label">En Yüksek Gün</div>
-              <div class="kpi-value" id="rep-max">0 kcal</div>
-              <div class="kpi-meta" id="rep-max-date">—</div>
+              <div class="kpi-label">İnceleme Önerisi</div>
+              <div class="kpi-value" id="kpi-review">0</div>
+              <div class="kpi-meta">Düşük güvenli otomatik düzeltme</div>
             </div>
-            <div class="kpi-card">
-              <div class="kpi-label">En Düşük Gün</div>
-              <div class="kpi-value" id="rep-min">0 kcal</div>
-              <div class="kpi-meta" id="rep-min-date">—</div>
+            <div class="kpi-card accent-red">
+              <div class="kpi-label">Bulunamayan</div>
+              <div class="kpi-value" id="kpi-missing">0</div>
+              <div class="kpi-meta">Tek tıkla sözlüğe eklenebilir</div>
             </div>
           </div>
+
+          <!-- Bulunamayan Yemekler Kutusu -->
+          <div class="alert-panel alert-danger" id="missing-panel" hidden>
+            <div class="alert-header">
+              <strong class="alert-title-danger">Sözlükte Bulunamayan Yemekler</strong>
+              <span class="alert-hint">Bir yemeği sözlüğe eklediğinizde menü otomatik güncellenir.</span>
+            </div>
+            <div class="chip-list" id="missing-chips"></div>
+          </div>
+
+          <!-- Inceleme Onerileri Kutusu -->
+          <div class="alert-panel alert-warning" id="review-panel" hidden>
+            <div class="alert-header">
+              <strong class="alert-title-warn">İnceleme Önerilen Eşleştirmeler</strong>
+              <span class="alert-hint">Otomatik eşleşen ancak gözden geçirmeniz önerilen kayıtlar</span>
+            </div>
+            <div class="review-list" id="review-list"></div>
+          </div>
+
+          <!-- Onizleme Tablosu -->
+          <div class="card" id="preview-card" hidden>
+            <div class="card-header">
+              <div>
+                <h2 id="preview-title">Menü Önizlemesi</h2>
+                <span class="card-sub">Hücrelerin üzerine gelerek eşleşme türünü ve güven skorunu görebilirsiniz.</span>
+              </div>
+              <div class="filter-group segmented-control" id="table-filters">
+                <button class="pill-btn active" data-filter="all" type="button">Tümü</button>
+                <button class="pill-btn" data-filter="inceleme" type="button">İnceleme</button>
+                <button class="pill-btn" data-filter="bulunamadi" type="button">Bulunamayan</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="menu-table" id="menu-table"></table>
+            </div>
+          </div>
+        </section>
+
+        <!-- GORUNUM 2: GUNLUK OZET -->
+        <section class="view" id="view-report">
+          <header class="page-header win-page-header">
+            <div>
+              <h1>Günlük Kalori Özeti & Grafik</h1>
+              <p class="subtitle">Yüklenen menüdeki her gün için 100g porsiyon toplamları ve ortalamaları.</p>
+            </div>
+          </header>
+
+          <div class="empty-state" id="report-empty">
+            <div class="empty-icon-box" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+                <path d="M18 20V10M12 20V4M6 20v-6" stroke="#16A34A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <h3>Henüz işlenmiş bir menü yok</h3>
+            <p>Günlük kalori grafiğini görmek için önce <strong>Menü İşle</strong> sekmesinden bir dosya yükleyin.</p>
+          </div>
+
+          <div id="report-content" hidden>
+            <div class="kpi-grid">
+              <div class="kpi-card">
+                <div class="kpi-label">Toplam Gün</div>
+                <div class="kpi-value" id="rep-days">0</div>
+                <div class="kpi-meta">Aktif menü günü</div>
+              </div>
+              <div class="kpi-card accent-green">
+                <div class="kpi-label">Günlük Ortalama</div>
+                <div class="kpi-value" id="rep-avg">0 kcal</div>
+                <div class="kpi-meta">Günlük porsiyon toplamı ort.</div>
+              </div>
+              <div class="kpi-card accent-amber">
+                <div class="kpi-label">En Yüksek Gün</div>
+                <div class="kpi-value" id="rep-max">0 kcal</div>
+                <div class="kpi-meta" id="rep-max-date">—</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">En Düşük Gün</div>
+                <div class="kpi-value" id="rep-min">0 kcal</div>
+                <div class="kpi-meta" id="rep-min-date">—</div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2>Günlük Toplam Kalori Dağılımı</h2>
+                  <span class="card-sub">Her sütun ilgili günün 100g porsiyon bazlı toplam kalori değerini gösterir</span>
+                </div>
+                <div class="chart-legend">
+                  <span class="legend-item"><span class="legend-dot legend-green"></span>Normal Gün</span>
+                  <span class="legend-item"><span class="legend-dot legend-amber"></span>Zirve Gün</span>
+                </div>
+              </div>
+              <div class="chart-container" id="daily-chart"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- GORUNUM 3: YEMEK SOZLUGU -->
+        <section class="view" id="view-dictionary">
+          <header class="page-header win-page-header">
+            <div>
+              <h1>Yemek Sözlüğü (menu.txt)</h1>
+              <p class="subtitle">Yerel kalori veri tabanınızı arayın, düzenleyin veya yeni yemek ekleyin.</p>
+            </div>
+            <div class="header-actions">
+              <button class="btn btn-primary" id="btn-open-add-dish" type="button">+ Yeni Yemek Ekle</button>
+            </div>
+          </header>
 
           <div class="card">
-            <div class="card-header">
-              <h2>Günlük Toplam Kalori Dağılımı</h2>
+            <div class="dict-toolbar">
+              <div class="search-field">
+                <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/>
+                  <path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                <input type="search" class="search-input" id="dict-search" placeholder="Yemek adı ara (ör. mercimek, köfte, börek)..." />
+              </div>
+              <div class="filter-group" id="dict-cat-filters">
+                <button class="pill-btn active" data-cat="ALL" type="button">Tümü</button>
+                <button class="pill-btn" data-cat="CORBA" type="button">Çorbalar</button>
+                <button class="pill-btn" data-cat="YARDIMCI" type="button">Yardımcı</button>
+                <button class="pill-btn" data-cat="ANA" type="button">Ana Yemek</button>
+              </div>
             </div>
-            <div class="chart-container" id="daily-chart"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- GORUNUM 3: YEMEK SOZLUGU -->
-      <section class="view" id="view-dictionary">
-        <header class="page-header">
-          <div>
-            <h1>Yemek Sözlüğü (menu.txt)</h1>
-            <p class="subtitle">Yerel kalori veri tabanınızı arayın, düzenleyin veya yeni yemek ekleyin.</p>
-          </div>
-          <div class="header-actions">
-            <button class="btn btn-primary" id="btn-open-add-dish" type="button">+ Yeni Yemek Ekle</button>
-          </div>
-        </header>
-
-        <div class="card">
-          <div class="dict-toolbar">
-            <input type="search" class="search-input" id="dict-search" placeholder="Yemek adı ara (ör. mercimek, köfte, börek)..." />
-            <div class="filter-group" id="dict-cat-filters">
-              <button class="pill-btn active" data-cat="ALL" type="button">Tümü</button>
-              <button class="pill-btn" data-cat="CORBA" type="button">Çorbalar</button>
-              <button class="pill-btn" data-cat="YARDIMCI" type="button">Yardımcı</button>
-              <button class="pill-btn" data-cat="ANA" type="button">Ana Yemek</button>
+            <div class="table-wrap dict-table-wrap">
+              <table class="dict-table">
+                <thead>
+                  <tr>
+                    <th>Yemek Adı</th>
+                    <th>Kategori</th>
+                    <th>100g Kalori</th>
+                    <th style="width:140px;text-align:right;">İşlem</th>
+                  </tr>
+                </thead>
+                <tbody id="dict-tbody"></tbody>
+              </table>
             </div>
           </div>
-          <div class="table-wrap dict-table-wrap">
-            <table class="dict-table">
-              <thead>
-                <tr>
-                  <th>Yemek Adı</th>
-                  <th>Kategori</th>
-                  <th>100g Kalori</th>
-                  <th style="width:130px;text-align:right;">İşlem</th>
-                </tr>
-              </thead>
-              <tbody id="dict-tbody"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
+        </section>
 
-      <!-- GORUNUM 4: AYARLAR -->
-      <section class="view" id="view-settings">
-        <header class="page-header">
-          <div>
-            <h1>Ayarlar & Uygulama Bilgisi</h1>
-            <p class="subtitle">Eşleştirme davranışını özelleştirin ve yerel veri dosyası konumunu görün.</p>
-          </div>
-        </header>
-
-        <div class="card settings-card">
-          <div class="setting-row">
+        <!-- GORUNUM 4: AYARLAR -->
+        <section class="view" id="view-settings">
+          <header class="page-header win-page-header">
             <div>
-              <div class="setting-title">Yemek adlarını standartlaştır</div>
-              <div class="setting-desc">Kısaltma veya yazım hatası düzeltilen hücrelerde sözlükteki standart Türkçe ad yazılsın (ör. <code>YOĞ. ISPANAK</code> → <code>Yoğurtlu Ispanak</code>).</div>
+              <h1>Ayarlar & Uygulama Bilgisi</h1>
+              <p class="subtitle">Arayüz görünümünü, eşleştirme davranışını ve yerel veri dosyasını yönetin.</p>
             </div>
-            <label class="switch">
-              <input type="checkbox" id="opt-standardize" checked />
-              <span class="slider"></span>
-            </label>
-          </div>
+          </header>
 
-          <div class="setting-row">
-            <div>
-              <div class="setting-title">İnceleme önerisi güven eşiği: <strong id="opt-threshold-val">85%</strong></div>
-              <div class="setting-desc">Bu değerin altındaki otomatik eşleştirmeler sarı uyarı etiketiyle işaretlenir.</div>
+          <div class="card settings-card">
+            <div class="setting-row">
+              <div>
+                <div class="setting-title">Platform Arayüz Görünümü (Figma Design System)</div>
+                <div class="setting-desc">İşletim sisteminize göre otomatik seçilir; Windows 11 veya macOS arayüzü arasında anında geçiş yapabilirsiniz.</div>
+              </div>
+              <div class="filter-group" id="platform-switcher">
+                <button class="pill-btn" data-platform-opt="auto" type="button">Otomatik</button>
+                <button class="pill-btn" data-platform-opt="windows" type="button">Windows 11</button>
+                <button class="pill-btn" data-platform-opt="macos" type="button">macOS</button>
+              </div>
             </div>
-            <input type="range" id="opt-threshold" min="60" max="95" step="5" value="85" />
-          </div>
 
-          <div class="setting-row">
-            <div>
-              <div class="setting-title">Yerel sözlük dosyası</div>
-              <div class="setting-desc" id="settings-menu-path">Yükleniyor...</div>
+            <div class="setting-row">
+              <div>
+                <div class="setting-title">Yemek adlarını standartlaştır</div>
+                <div class="setting-desc">Kısaltma veya yazım hatası düzeltilen hücrelerde sözlükteki standart Türkçe ad yazılsın (ör. <code>YOĞ. ISPANAK</code> → <code>Yoğurtlu Ispanak</code>).</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="opt-standardize" checked />
+                <span class="slider"></span>
+              </label>
             </div>
-            <span class="badge badge-green">Çevrimdışı Depolama</span>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-title">İnceleme önerisi güven eşiği: <strong id="opt-threshold-val">85%</strong></div>
+                <div class="setting-desc">Bu değerin altındaki otomatik eşleştirmeler sarı uyarı etiketiyle işaretlenir.</div>
+              </div>
+              <input type="range" id="opt-threshold" min="60" max="95" step="5" value="85" />
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-title">Yerel sözlük dosyası</div>
+                <div class="setting-desc" id="settings-menu-path">Yükleniyor...</div>
+              </div>
+              <span class="badge badge-green">Çevrimdışı Depolama</span>
+            </div>
           </div>
-        </div>
-      </section>
-    </main>
+        </section>
+      </main>
+    </div>
   </div>
 
   <!-- Yemek Ekle / Duzenle Modali -->
@@ -289,7 +364,7 @@
     <div class="modal">
       <div class="modal-header">
         <h3 id="modal-title">Yeni Yemek Ekle</h3>
-        <button class="icon-close" id="modal-close" type="button">✕</button>
+        <button class="icon-close" id="modal-close" type="button" aria-label="Kapat">✕</button>
       </div>
       <form id="dish-form">
         <div class="form-group">

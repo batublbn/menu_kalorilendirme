@@ -229,6 +229,12 @@ def main(argv: Optional[list] = None) -> int:
     parser.add_argument("--browser", action="store_true", help="Yerel tarayicida ac")
     parser.add_argument("--port", type=int, default=0, help="Sabit yerel port (varsayilan: otomatik)")
     parser.add_argument("--menu", type=str, default="", help="Ozel menu.txt yolu")
+    parser.add_argument(
+        "--platform",
+        choices=["auto", "windows", "macos"],
+        default="auto",
+        help="Arayuz gorunumu (auto, windows, macos)",
+    )
     args = parser.parse_args(argv)
 
     base = resource_root()
@@ -238,17 +244,23 @@ def main(argv: Optional[list] = None) -> int:
     state = AppState(menu_path)
     server = sunucuyu_baslat(state, ui_dir, port=args.port)
     actual_port = server.server_address[1]
-    url = f"http://127.0.0.1:{actual_port}"
+    platform_q = f"?platform={args.platform}" if args.platform != "auto" else ""
+    url = f"http://127.0.0.1:{actual_port}/{platform_q}"
 
     if not args.browser:
         try:
             import webview  # type: ignore
 
+            title = (
+                "Menü Kalori — macOS Masaüstü Uygulaması"
+                if (args.platform == "macos" or (args.platform == "auto" and sys.platform == "darwin"))
+                else "Menü Kalori — Windows Masaüstü Uygulaması"
+            )
             window = webview.create_window(
-                "Menü Kalori — Aylık Menü Kalori Hesaplayıcı",
+                title,
                 url,
-                width=1240,
-                height=800,
+                width=1280,
+                height=820,
                 min_size=(960, 640),
             )
             state.window = window
