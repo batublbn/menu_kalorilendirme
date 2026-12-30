@@ -660,6 +660,180 @@
       return jsonResp({ ok: true });
     }
 
+    if (url === "/api/research") {
+      const dishes = Array.isArray(body.dishes) ? body.dishes : [];
+      const online = body.online !== false;
+      const save = body.save !== false;
+
+      const toTitleTr = (s) => {
+        const t = cleanSpaces(s);
+        if (!t || /[a-zçğıöşü]/.test(t)) return t;
+        return t
+          .split(" ")
+          .map((w) => {
+            const low = w.toLocaleLowerCase("tr-TR");
+            return low ? low[0].toLocaleUpperCase("tr-TR") + low.slice(1) : "";
+          })
+          .join(" ");
+      };
+
+      const guessCategory = (name) => {
+        const n = expandAbbr(normalizeText(name));
+        if (/(corba|tarhana|ezogelin|yayla|yuvalama)/.test(n)) return "CORBA";
+        if (/(salata|cacik|ayran|komposto|hosaf|meyve|yogurt|pilav|makarna|eriste|bulgur|borek|gozleme|pide|tatli|sutlac|kazandibi|muhallebi|revani|baklava|kadayif|helva|puding|kek|kisir|piyaz|meze|tursu|pure|coban|sogus)/.test(n)) {
+          return "YARDIMCI";
+        }
+        return "ANA";
+      };
+
+      const boundsFor = (cat) => (cat === "CORBA" ? [35, 160] : cat === "YARDIMCI" ? [20, 420] : [70, 380]);
+
+      const offlineEstimate = (name) => {
+        const n = expandAbbr(normalizeText(name));
+        const rules = [
+          [/sezar salata/, 115, "YARDIMCI"],
+          [/(rus salata|amerikan salata|patates salata|makarna salata)/, 135, "YARDIMCI"],
+          [/(kisir|mercimek kofte|humus)/, 165, "YARDIMCI"],
+          [/(piyaz|haydari|tarator)/, 115, "YARDIMCI"],
+          [/(salata|coban|sogus|tursu)/, 45, "YARDIMCI"],
+          [/(cacik|ayran|komposto|hosaf)/, 55, "YARDIMCI"],
+          [/(meyve|elma|armut|portakal|karpuz|kavun|muz|cilek)/, 60, "YARDIMCI"],
+          [/yogurt/, 65, "YARDIMCI"],
+          [/(kremali|iskembe|paca|dugun|yuvalama)/, 95, "CORBA"],
+          [/(corba|tarhana)/, 68, "CORBA"],
+          [/(baklava|kadayif|tulumba|revani|lokma|kunefe|helva|sekerpare)/, 315, "YARDIMCI"],
+          [/(profiterol|tiramisu|cheesecake|pasta|brownie|ekler)/, 275, "YARDIMCI"],
+          [/(sutlac|kazandibi|muhallebi|trilece|puding|asure|gullac)/, 165, "YARDIMCI"],
+          [/(tatli|kek|kurabiye)/, 240, "YARDIMCI"],
+          [/(borek|gozleme|lahmacun|pide|pizza|manti|siron)/, 245, "YARDIMCI"],
+          [/(pilav|makarna|eriste|spagetti|bulgur|kuskus)/, 165, "YARDIMCI"],
+          [/(patates kizart|elma dilim)/, 275, "YARDIMCI"],
+          [/pure/, 110, "YARDIMCI"],
+          [/(doner|iskender|adana|kebap|kofte|biftek|pirzola|kavurma|tandir|ciger)/, 225, "ANA"],
+          [/(etli|kiymali|kusbasi|hunkar|karniyarik|musakka)/, 165, "ANA"],
+          [/(tavuk|pilic|baget|kanat|snitzel|hindi|sote)/, 175, "ANA"],
+          [/(balik|somon|levrek|cupra|hamsi|ton)/, 170, "ANA"],
+          [/(fasulye|nohut|barbunya|mercimek|bezelye)/, 140, "ANA"],
+          [/(dolma|sarma|imambayildi)/, 135, "ANA"],
+          [/(ispanak|pirasa|kabak|patlican|karnabahar|brokoli|bamya|semizotu|kereviz|enginar|turlu)/, 95, "ANA"],
+        ];
+        let kcal = 135;
+        let cat = guessCategory(name);
+        for (const [re, base, c] of rules) {
+          if (re.test(n)) { kcal = base; cat = c; break; }
+        }
+        if (!n.includes("salata")) {
+          if (/(kizartma|pane)/.test(n)) kcal += 40;
+          if (/(kremali|kasarli|besamel|tereyagli|cevizli)/.test(n)) kcal += 25;
+          if (/(zeytinyagli|soslu)/.test(n)) kcal += 15;
+          if (/(haslama|buharda|diyet|light)/.test(n)) kcal -= 15;
+        } else if (/(tavuklu|ton|peynirli|cevizli|avokado)/.test(n)) {
+          kcal = Math.max(kcal, 95);
+        }
+        const [lo, hi] = boundsFor(cat);
+        kcal = Math.max(lo, Math.min(hi, Math.round(kcal / 5) * 5));
+        return { kalori: kcal, kategori: cat };
+      };
+
+      const fetchWithTimeout = async (u, ms = 4000) => {
+        const ac = new AbortController();
+        const tid = setTimeout(() => ac.abort(), ms);
+        try {
+          const r = await origFetch(u, { signal: ac.signal });
+          if (!r.ok) return null;
+          return await r.json();
+        } catch (_) {
+          return null;
+        } finally {
+          clearTimeout(tid);
+        }
+      };
+
+      const median = (arr) => {
+        const s = [...arr].sort((a, b) => a - b);
+        const m = Math.floor(s.length / 2);
+        return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+      };
+
+      const researchOne = async (rawName) => {
+        const orijinal = cleanSpaces(rawName);
+        const ad = toTitleTr(orijinal);
+        const kategori = guessCategory(orijinal);
+        const [lo, hi] = boundsFor(kategori);
+
+        if (online && typeof navigator !== "undefined" && navigator.onLine !== false) {
+          // 1. Open Food Facts (CORS acik, ucretsiz)
+          const q = encodeURIComponent(orijinal);
+          const off = await fetchWithTimeout(
+            `https://tr.openfoodfacts.org/cgi/search.pl?search_terms=${q}&search_simple=1&action=process&json=1&page_size=6&fields=product_name,product_name_tr,nutriments`,
+            4200
+          );
+          if (off && Array.isArray(off.products)) {
+            const toks = expandAbbr(normalizeText(orijinal)).split(" ").filter((t) => t.length >= 3);
+            const vals = [];
+            for (const p of off.products) {
+              const pname = normalizeText(p.product_name_tr || p.product_name || "");
+              const hits = toks.filter((t) => pname.includes(t)).length;
+              if (toks.length === 0 || hits === 0 || (toks.length >= 2 && hits < 2)) continue;
+              const v = parseFloat(p.nutriments && p.nutriments["energy-kcal_100g"]);
+              if (!Number.isNaN(v) && v >= lo && v <= hi) vals.push(v);
+            }
+            if (vals.length > 0) {
+              return { orijinal, ad, kalori: Math.round(median(vals)), kategori, kaynak: "Open Food Facts" };
+            }
+          }
+
+          // 2. Turkce Vikipedi (CORS origin=*)
+          const wq = encodeURIComponent(`${ad} kalori 100 gram`);
+          const wiki = await fetchWithTimeout(
+            `https://tr.wikipedia.org/w/api.php?action=query&list=search&srsearch=${wq}&format=json&srlimit=4&origin=*`,
+            3800
+          );
+          if (wiki && wiki.query && Array.isArray(wiki.query.search)) {
+            const text = wiki.query.search.map((x) => x.snippet || "").join(" ").replace(/<[^>]+>/g, " ");
+            const vals = [];
+            const re = /(\d{2,3})\s*(?:kcal|kalori)/gi;
+            let m;
+            while ((m = re.exec(text)) !== null) {
+              const v = parseInt(m[1], 10);
+              if (v >= lo && v <= hi) vals.push(v);
+            }
+            if (vals.length > 0) {
+              return { orijinal, ad, kalori: Math.round(median(vals)), kategori, kaynak: "Vikipedi (Ücretsiz)" };
+            }
+          }
+        }
+
+        const est = offlineEstimate(orijinal);
+        return { orijinal, ad, kalori: est.kalori, kategori: est.kategori, kaynak: "Akıllı Tahmin (Çevrimdışı)" };
+      };
+
+      const seen = new Set();
+      const results = [];
+      for (const d of dishes) {
+        const clean = cleanSpaces(d);
+        if (!clean) continue;
+        const key = normalizeText(clean);
+        if (seen.has(key)) continue;
+        seen.add(key);
+        results.push(await researchOne(clean));
+      }
+
+      let added = 0;
+      if (save && results.length > 0) {
+        const list = loadStoredDict();
+        for (const r of results) {
+          const norm = normalizeText(r.ad);
+          const idx = list.findIndex((x) => x.norm_ad === norm);
+          if (idx >= 0) list[idx] = { ad: r.ad, norm_ad: norm, kalori: r.kalori, kategori: r.kategori };
+          else list.push({ ad: r.ad, norm_ad: norm, kalori: r.kalori, kategori: r.kategori });
+          added++;
+        }
+        saveStoredDict(list);
+      }
+      return jsonResp({ ok: true, results, added });
+    }
+
     if (url === "/api/process") {
       try {
         const buf = b64ToBuf(body.content_b64 || "");

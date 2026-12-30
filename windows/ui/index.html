@@ -178,10 +178,22 @@
           <!-- Bulunamayan Yemekler Kutusu -->
           <div class="alert-panel alert-danger" id="missing-panel" hidden>
             <div class="alert-header">
-              <strong class="alert-title-danger">Sözlükte Bulunamayan Yemekler</strong>
-              <span class="alert-hint">Bir yemeği sözlüğe eklediğinizde menü otomatik güncellenir.</span>
+              <div>
+                <strong class="alert-title-danger">Sözlükte Bulunamayan Yemekler</strong>
+                <span class="alert-hint" id="missing-status-hint">Eksik yemekler ücretsiz araştırılıp sözlüğe ve menüye otomatik eklenebilir.</span>
+              </div>
+              <button class="btn btn-primary btn-sm" id="btn-research-missing" type="button">Eksikleri Araştır &amp; Menüye Ekle</button>
             </div>
             <div class="chip-list" id="missing-chips"></div>
+          </div>
+
+          <!-- Arastirilan & Otomatik Eklenen Yemekler Kutusu -->
+          <div class="alert-panel alert-success" id="researched-panel" hidden>
+            <div class="alert-header">
+              <strong class="alert-title-success">Araştırılan ve Menüye Eklenen Yemekler</strong>
+              <span class="alert-hint">Ücretsiz kaynaklardan bulunup sözlüğe (menu.txt) kaydedildi — dilediğiniz kaydı düzenleyebilirsiniz.</span>
+            </div>
+            <div class="review-list" id="researched-list"></div>
           </div>
 
           <!-- Inceleme Onerileri Kutusu -->
@@ -436,6 +448,17 @@
 
             <div class="setting-row">
               <div>
+                <div class="setting-title">Bulunamayan yemekleri otomatik araştır ve ekle</div>
+                <div class="setting-desc">Sözlükte olmayan yemeklerin 100g kalorisini ücretsiz kaynaklardan (Open Food Facts, Vikipedi, web ve yerel akıllı tahmin) araştırır, <code>menu.txt</code> sözlüğüne kaydeder ve menüyü anında günceller.</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="opt-auto-research" checked />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="setting-row">
+              <div>
                 <div class="setting-title">Yemek adlarını standartlaştır</div>
                 <div class="setting-desc">Kısaltma veya yazım hatası düzeltilen hücrelerde sözlükteki standart Türkçe ad yazılsın (ör. <code>YOĞ. ISPANAK</code> → <code>Yoğurtlu Ispanak</code>).</div>
               </div>
@@ -476,7 +499,11 @@
       <form id="dish-form">
         <div class="form-group">
           <label for="dish-name">Yemek Adı</label>
-          <input type="text" id="dish-name" required placeholder="Örn. Köri Soslu Tavuk" />
+          <div class="input-with-action">
+            <input type="text" id="dish-name" required placeholder="Örn. Köri Soslu Tavuk" />
+            <button class="btn btn-secondary btn-sm" id="btn-modal-research" type="button">Kalorisini Araştır</button>
+          </div>
+          <span class="field-hint" id="modal-research-hint" hidden></span>
         </div>
         <div class="form-row">
           <div class="form-group">

@@ -25,6 +25,7 @@ from engine import (
     menuyu_isle,
     xlsx_olustur,
 )
+from researcher import coklu_yemek_arastir
 
 
 def resource_root() -> str:
@@ -163,6 +164,28 @@ def handler_olustur(app_state: AppState, ui_dir: str):
                     if ok:
                         app_state.hafiza.kaydet(app_state.menu_path)
                 self._send_json({"ok": ok})
+                return
+
+            if path == "/api/research":
+                yemekler = body.get("dishes") or []
+                if not isinstance(yemekler, list):
+                    self._send_json({"error": "Gecersiz yemek listesi."}, status=400)
+                    return
+                cevrimici = bool(body.get("online", True))
+                kaydet = bool(body.get("save", True))
+                sonuclar = coklu_yemek_arastir([str(x) for x in yemekler], cevrimici=cevrimici)
+                eklenen = 0
+                if kaydet and sonuclar:
+                    with app_state.lock:
+                        for item in sonuclar:
+                            ok, _ = app_state.hafiza.ekle_veya_guncelle(
+                                item["ad"], int(item["kalori"]), item["kategori"]
+                            )
+                            if ok:
+                                eklenen += 1
+                        if eklenen > 0:
+                            app_state.hafiza.kaydet(app_state.menu_path)
+                self._send_json({"ok": True, "results": sonuclar, "added": eklenen})
                 return
 
             if path in ("/api/export/xlsx", "/api/export/csv"):

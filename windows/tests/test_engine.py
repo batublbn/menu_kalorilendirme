@@ -12,6 +12,11 @@ REPO = os.path.abspath(os.path.join(ROOT, ".."))
 sys.path.insert(0, ROOT)
 
 from app import AppState, sunucuyu_baslat  # noqa: E402
+from researcher import (  # noqa: E402
+    _metinden_100g_kalori_cek,
+    coklu_yemek_arastir,
+    yemek_kalorisi_arastir,
+)
 from engine import (  # noqa: E402
     Hafiza,
     csv_olustur,
@@ -114,6 +119,27 @@ class TestMenuKaloriDesktop(unittest.TestCase):
             son = Hafiza()
             son.yukle(tmp_menu)
             self.assertEqual(len(son.kayitlar), baslangic_sayi)
+
+    def test_calorie_researcher_offline_and_text_extraction(self):
+        # 100g metin cikarimi testi
+        vals = _metinden_100g_kalori_cek("Karisik salata 100 gram icin 45 kcal enerji icerir.", 20, 400)
+        self.assertEqual(vals, [45])
+
+        # Cevrimdisi bilesen tahmini + standart Turkce baslik + kategori tespiti
+        r1 = yemek_kalorisi_arastir("KARIŞIK SALATA", cevrimici=False)
+        self.assertEqual(r1["ad"], "Karışık Salata")
+        self.assertEqual(r1["kategori"], "YARDIMCI")
+        self.assertTrue(30 <= r1["kalori"] <= 90)
+
+        r2 = yemek_kalorisi_arastir("KREMALI MANTAR ÇORBASI", cevrimici=False)
+        self.assertEqual(r2["kategori"], "CORBA")
+        self.assertTrue(50 <= r2["kalori"] <= 140)
+
+        # Coklu arastirma + mukerrer filtreleme
+        coklu = coklu_yemek_arastir(["KARIŞIK SALATA", "karışık salata", "PEYNİRLİ GÖZLEME"], cevrimici=False)
+        self.assertEqual(len(coklu), 2)
+        self.assertEqual(coklu[1]["kategori"], "YARDIMCI")
+        self.assertGreater(coklu[1]["kalori"], 180)
 
 
 if __name__ == "__main__":

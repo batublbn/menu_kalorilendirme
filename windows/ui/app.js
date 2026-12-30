@@ -10,6 +10,9 @@ const state = {
   tableFilter: "all",
   standardize: true,
   threshold: 85,
+  autoResearch: true,
+  isResearching: false,
+  researchedItems: [],
   platformPref: "auto",
 };
 
@@ -247,10 +250,11 @@ async function handleFile(file) {
   const buf = await file.arrayBuffer();
   state.fileName = file.name;
   state.fileBase64 = arrayBufferToBase64(buf);
-  await processCurrentFile();
+  state.researchedItems = [];
+  await processCurrentFile(true);
 }
 
-async function processCurrentFile() {
+async function processCurrentFile(allowAutoResearch = false) {
   if (!state.fileBase64) return;
   try {
     const res = await fetch("/api/process", {
@@ -274,14 +278,103 @@ async function processCurrentFile() {
     renderDailyMenu(data, true);
     renderReport(data);
     applyPlatform(state.platformPref);
-    showToast("Menü başarıyla işlendi!");
+
+    if (
+      allowAutoResearch &&
+      state.autoResearch &&
+      data.bulunamayanlar &&
+      data.bulunamayanlar.length > 0 &&
+      !state.isResearching
+    ) {
+      await researchMissingDishes(data.bulunamayanlar);
+    } else {
+      showToast("Menü başarıyla işlendi!");
+    }
   } catch (err) {
     showToast("Bağlantı hatası: " + err.message);
   }
 }
 
-$("#btn-reprocess").addEventListener("click", processCurrentFile);
-$("#mac-btn-reprocess").addEventListener("click", processCurrentFile);
+async function researchMissingDishes(dishes) {
+  if (!dishes || dishes.length === 0 || state.isResearching) return;
+  state.isResearching = true;
+  const btn = $("#btn-research-missing");
+  const hint = $("#missing-status-hint");
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = "Araştırılıyor...";
+  }
+  if (hint) {
+    hint.textContent = `${dishes.length} eksik yemek ücretsiz kaynaklardan araştırılıyor...`;
+  }
+  showToast(`${dishes.length} eksik yemeğin kalorisi araştırılıyor...`);
+
+  try {
+    const res = await fetch("/api/research", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ dishes, online: true, save: true }),
+    });
+    const data = await res.json();
+    if (!res.ok || data.error) {
+      showToast("Araştırma hatası: " + (data.error || "Bilinmeyen hata"));
+      return;
+    }
+    const found = data.results || [];
+    if (found.length > 0) {
+      state.researchedItems = found;
+      await loadDictionary();
+      await processCurrentFile(false);
+      showToast(`${found.length} yemek araştırılıp sözlüğe ve menüye eklendi!`);
+    }
+  } catch (err) {
+    showToast("Araştırma bağlantısı başarısız: " + err.message);
+  } finally {
+    state.isResearching = false;
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = "Eksikleri Araştır & Menüye Ekle";
+    }
+  }
+}
+
+function renderResearchedPanel() {
+  const panel = $("#researched-panel");
+  const list = $("#researched-list");
+  if (!panel || !list) return;
+  if (!state.researchedItems || state.researchedItems.length === 0) {
+    panel.hidden = true;
+    return;
+  }
+  panel.hidden = false;
+  list.innerHTML = state.researchedItems
+    .map(
+      (r) =>
+        `<div class="review-item">
+           <span><strong>${escapeHtml(r.ad)}</strong> → <strong>${r.kalori} kcal</strong> ${catBadge(r.kategori)}</span>
+           <div style="display:flex;align-items:center;gap:8px;">
+             <span class="badge badge-green">${escapeHtml(r.kaynak)}</span>
+             <button class="btn btn-secondary btn-sm" data-edit-researched="${escapeHtml(r.ad)}" type="button">Düzenle</button>
+           </div>
+         </div>`
+    )
+    .join("");
+
+  list.querySelectorAll("[data-edit-researched]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const item = state.researchedItems.find((x) => x.ad === btn.dataset.editResearched);
+      if (item) openDishModal(item.ad, item.kalori, item.kategori, true);
+    });
+  });
+}
+
+$("#btn-reprocess").addEventListener("click", () => processCurrentFile(true));
+$("#mac-btn-reprocess").addEventListener("click", () => processCurrentFile(true));
+$("#btn-research-missing").addEventListener("click", () => {
+  if (state.lastResult && state.lastResult.bulunamayanlar) {
+    researchMissingDishes(state.lastResult.bulunamayanlar);
+  }
+});
 
 function renderResult(data) {
   const ist = data.istatistik;
@@ -349,6 +442,7 @@ function renderResult(data) {
     reviewPanel.hidden = true;
   }
 
+  renderResearchedPanel();
   renderPreviewTable();
   syncMacToolbar();
 }
@@ -803,9 +897,49 @@ function openDishModal(name = "", cal = "", cat = "ANA", isEdit = false) {
   $("#dish-name").value = name;
   $("#dish-cal").value = cal;
   $("#dish-cat").value = cat;
+  const hint = $("#modal-research-hint");
+  if (hint) {
+    hint.textContent = "";
+    hint.hidden = true;
+  }
   modal.hidden = false;
   setTimeout(() => ($("#dish-cal").value ? $("#dish-name").focus() : $("#dish-cal").focus()), 20);
 }
+
+$("#btn-modal-research").addEventListener("click", async () => {
+  const ad = $("#dish-name").value.trim();
+  if (ad.length < 2) {
+    showToast("Önce araştırılacak yemek adını yazın.");
+    return;
+  }
+  const btn = $("#btn-modal-research");
+  const hint = $("#modal-research-hint");
+  btn.disabled = true;
+  btn.textContent = "Araştırılıyor...";
+  try {
+    const res = await fetch("/api/research", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ dishes: [ad], online: true, save: false }),
+    });
+    const data = await res.json();
+    const first = data.results && data.results[0];
+    if (first) {
+      $("#dish-name").value = first.ad;
+      $("#dish-cal").value = first.kalori;
+      $("#dish-cat").value = first.kategori;
+      if (hint) {
+        hint.textContent = `Bulundu: ${first.kalori} kcal (${first.kaynak})`;
+        hint.hidden = false;
+      }
+    }
+  } catch (err) {
+    showToast("Araştırma başarısız: " + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Kalorisini Araştır";
+  }
+});
 
 function closeDishModal() {
   modal.hidden = true;
@@ -859,6 +993,20 @@ document.addEventListener("keydown", (e) => {
 });
 
 /* Ayarlar */
+const savedAutoResearch = localStorage.getItem("mk-auto-research");
+if (savedAutoResearch !== null) {
+  state.autoResearch = savedAutoResearch === "true";
+  const optAr = $("#opt-auto-research");
+  if (optAr) optAr.checked = state.autoResearch;
+}
+$("#opt-auto-research").addEventListener("change", (e) => {
+  state.autoResearch = e.target.checked;
+  localStorage.setItem("mk-auto-research", String(state.autoResearch));
+  if (state.autoResearch && state.lastResult && state.lastResult.bulunamayanlar.length > 0) {
+    researchMissingDishes(state.lastResult.bulunamayanlar);
+  }
+});
+
 $("#opt-standardize").addEventListener("change", (e) => {
   state.standardize = e.target.checked;
   if (state.fileBase64) processCurrentFile();

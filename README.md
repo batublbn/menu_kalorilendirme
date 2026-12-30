@@ -1,6 +1,6 @@
 # Menü Kalori Hesaplayıcı
 
-Yemek menülerindeki (CSV / Excel) kalorileri yerel `menu.txt` veritabanı üzerinden çevrimdışı ve otomatik olarak hesaplayan uygulama.
+Yemek menülerindeki (CSV / Excel) kalorileri yerel `menu.txt` veritabanı üzerinden otomatik hesaplayan, sözlükte bulunmayan yemeklerin kalorisini ücretsiz kaynaklardan (Open Food Facts, Vikipedi, web ve çevrimdışı akıllı tahmin) araştırıp sözlüğe ekleyen ve **Günlük Liste** sekmesinden ayın bugünkü menüsünü yazdırabilen masaüstü ve web uygulaması.
 
 - **Figma Tasarım Dosyası (Windows 11 & macOS UI):** https://www.figma.com/design/pRSgW3pmIyNltsiXZBFtP6
 
