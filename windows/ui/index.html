@@ -44,6 +44,11 @@
           <span class="nav-dot" aria-hidden="true"></span>
           <span>Menü İşle</span>
         </button>
+        <button class="nav-item" data-view="daily" type="button">
+          <span class="nav-dot" aria-hidden="true"></span>
+          <span>Günlük Liste</span>
+          <span class="nav-count" id="today-day-badge">—</span>
+        </button>
         <button class="nav-item" data-view="report" type="button">
           <span class="nav-dot" aria-hidden="true"></span>
           <span>Günlük Özet</span>
@@ -101,6 +106,11 @@
             <button class="btn btn-secondary btn-toolbar" id="mac-btn-reprocess" type="button">Yeniden İşle</button>
             <button class="btn btn-secondary btn-toolbar" id="mac-btn-export-csv" type="button">CSV İndir</button>
             <button class="btn btn-primary btn-toolbar" id="mac-btn-export-xlsx" type="button">Excel (.xlsx) İndir</button>
+          </div>
+          <div class="mac-process-actions" id="mac-daily-actions" hidden>
+            <button class="btn btn-secondary btn-toolbar" id="mac-btn-daily-csv" type="button">CSV</button>
+            <button class="btn btn-secondary btn-toolbar" id="mac-btn-daily-xlsx" type="button">Excel (.xlsx)</button>
+            <button class="btn btn-primary btn-toolbar" id="mac-btn-daily-print" type="button">Yazdır / PDF</button>
           </div>
           <button class="btn btn-primary btn-toolbar" id="mac-btn-add-dish" type="button" hidden>+ Yeni Yemek Ekle</button>
         </div>
@@ -202,7 +212,104 @@
           </div>
         </section>
 
-        <!-- GORUNUM 2: GUNLUK OZET -->
+        <!-- GORUNUM 2: GUNLUK LISTE (BUGUNUN MENUSU & CIKTI) -->
+        <section class="view" id="view-daily">
+          <header class="page-header win-page-header">
+            <div>
+              <h1>Günlük Liste</h1>
+              <p class="subtitle" id="daily-subtitle">Ayın bugünkü gününe ait kalorili yemek menüsünü görüntüleyin ve yazdırın.</p>
+            </div>
+            <div class="header-actions" id="daily-export-actions" hidden>
+              <button class="btn btn-secondary" id="btn-daily-csv" type="button">CSV İndir</button>
+              <button class="btn btn-secondary" id="btn-daily-xlsx" type="button">Excel (.xlsx)</button>
+              <button class="btn btn-primary" id="btn-daily-print" type="button">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <rect x="6" y="14" width="12" height="8" rx="1" stroke="currentColor" stroke-width="2"/>
+                </svg>
+                <span>Yazdır / PDF Çıktı Al</span>
+              </button>
+            </div>
+          </header>
+
+          <div class="empty-state" id="daily-empty">
+            <div class="empty-icon-box" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+                <rect x="3" y="4" width="18" height="18" rx="3" stroke="#16A34A" stroke-width="2"/>
+                <path d="M16 2v4M8 2v4M3 10h18" stroke="#16A34A" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <h3 id="daily-empty-date">Bugünün menüsü için aylık dosya bekleniyor</h3>
+            <p>Aylık Excel (.xlsx) veya CSV menünüzü yüklediğinizde ayın bugünkü gününe ait kalorili liste burada otomatik açılır ve tek tıkla yazdırılabilir.</p>
+            <button class="btn btn-primary" id="btn-daily-go-upload" type="button" style="margin-top:8px;">Menü Dosyası Yükle</button>
+          </div>
+
+          <div id="daily-content" hidden>
+            <!-- Gun secici ve durum cubugu (yazdirmada gizlenir) -->
+            <div class="daily-controls">
+              <div class="daily-status-wrap">
+                <span class="badge badge-green" id="daily-today-pill">Bugün • Ayın —. Günü</span>
+                <span class="daily-match-note" id="daily-match-note"></span>
+              </div>
+              <div class="daily-nav-group">
+                <button class="btn btn-secondary btn-sm" id="btn-daily-prev" type="button">← Önceki</button>
+                <select class="daily-select" id="daily-day-select" aria-label="Gün seçin"></select>
+                <button class="btn btn-secondary btn-sm" id="btn-daily-next" type="button">Sonraki →</button>
+                <button class="pill-btn active" id="btn-daily-today" type="button">Bugüne Dön</button>
+              </div>
+            </div>
+
+            <!-- Yazdirilabilir Gunluk Menu Karti -->
+            <article class="daily-menu-sheet" id="printable-daily-menu">
+              <div class="daily-sheet-header">
+                <div class="daily-sheet-brand">
+                  <div class="daily-sheet-logo" aria-hidden="true">
+                    <svg viewBox="0 0 256 256" width="44" height="44">
+                      <defs>
+                        <linearGradient id="g-bg-p" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" stop-color="#16A34A"/>
+                          <stop offset="100%" stop-color="#0F766E"/>
+                        </linearGradient>
+                        <linearGradient id="g-fl-p" x1="0%" y1="0%" x2="0%" y2="100%">
+                          <stop offset="0%" stop-color="#F59E0B"/>
+                          <stop offset="100%" stop-color="#EA580C"/>
+                        </linearGradient>
+                      </defs>
+                      <rect x="8" y="8" width="240" height="240" rx="56" fill="url(#g-bg-p)"/>
+                      <circle cx="128" cy="134" r="74" fill="#FFFFFF" opacity="0.98"/>
+                      <circle cx="128" cy="134" r="54" fill="none" stroke="#DCFCE7" stroke-width="6"/>
+                      <path d="M128 88 C144 108 156 121 156 139 C156 155 143 168 128 168 C113 168 100 155 100 139 C100 124 111 112 119 102 C121 110 125 113 128 113 C124 104 125 95 128 88 Z" fill="url(#g-fl-p)"/>
+                      <path d="M128 126 C135 134 140 140 140 148 C140 155 135 160 128 160 C121 160 116 155 116 148 C116 140 121 134 128 126 Z" fill="#FEF3C7"/>
+                      <path d="M144 58 C166 54 182 66 184 86 C164 89 148 79 144 58 Z" fill="#BBF7D0"/>
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="daily-sheet-kicker" id="daily-sheet-kicker">GÜNÜN YEMEK MENÜSÜ</div>
+                    <h2 class="daily-sheet-date" id="daily-sheet-date">—</h2>
+                    <div class="daily-sheet-badges">
+                      <span class="badge badge-blue" id="daily-sheet-daynum">Ayın —. Günü</span>
+                      <span class="daily-sheet-count" id="daily-sheet-count">0 çeşit yemek</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="daily-total-box">
+                  <div class="daily-total-label">GÜNLÜK TOPLAM</div>
+                  <div class="daily-total-val" id="daily-total-kcal">0 kcal</div>
+                  <div class="daily-total-sub">100g porsiyon bazlı</div>
+                </div>
+              </div>
+
+              <div class="daily-dish-list" id="daily-dish-list"></div>
+
+              <div class="daily-sheet-footer">
+                <span>Kalori değerleri 100g porsiyon bazında hesaplanmıştır. Afiyet olsun.</span>
+                <strong id="daily-footer-summary">Toplam: 0 kcal</strong>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- GORUNUM 3: GUNLUK OZET -->
         <section class="view" id="view-report">
           <header class="page-header win-page-header">
             <div>

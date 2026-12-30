@@ -1171,6 +1171,271 @@ input:checked + .slider:before { transform: translateX(20px); }
 
 .toast[hidden] { display: none; }
 
+/* Gunluk Liste & Yazdirilabilir Menu Karti */
+.daily-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  margin-bottom: 18px;
+  box-shadow: var(--shadow);
+}
+
+.daily-status-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.daily-match-note {
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.daily-nav-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.daily-select {
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 500;
+  outline: none;
+  cursor: pointer;
+}
+
+.daily-select:focus {
+  border-color: var(--primary);
+}
+
+.daily-menu-sheet {
+  max-width: 780px;
+  margin: 0 auto 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.daily-sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 24px 26px;
+  background: linear-gradient(135deg, var(--surface) 0%, var(--primary-soft) 100%);
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.daily-sheet-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.daily-sheet-kicker {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--primary);
+  text-transform: uppercase;
+}
+
+.daily-sheet-date {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 2px 0 6px;
+}
+
+.daily-sheet-badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.daily-sheet-count {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.daily-total-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 18px;
+  text-align: right;
+  min-width: 156px;
+}
+
+.daily-total-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.daily-total-val {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--primary);
+  line-height: 1.25;
+}
+
+.daily-total-sub {
+  font-size: 11px;
+  color: var(--text-subtle);
+}
+
+.daily-dish-list {
+  padding: 10px 26px 14px;
+}
+
+.daily-dish-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 4px;
+  border-bottom: 1px solid var(--border);
+}
+
+.daily-dish-row:last-child {
+  border-bottom: none;
+}
+
+.daily-dish-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.daily-dish-idx {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.daily-dish-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.daily-dish-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+.daily-dish-cal {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--primary);
+  min-width: 78px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.daily-dish-cal.is-missing {
+  color: var(--red);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.daily-sheet-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 26px;
+  background: var(--surface-alt);
+  border-top: 1px solid var(--border);
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.daily-sheet-footer strong {
+  color: var(--text);
+  font-size: 14px;
+}
+
+/* Yazdirma / PDF Cikti Gorunumu */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 14mm;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    overflow: visible !important;
+  }
+
+  .sidebar,
+  .mac-toolbar,
+  .page-header,
+  .daily-controls,
+  .toast,
+  .modal-backdrop,
+  .view:not(#view-daily) {
+    display: none !important;
+  }
+
+  .app-shell,
+  .content-pane,
+  .main-content,
+  #view-daily {
+    display: block !important;
+    height: auto !important;
+    width: 100% !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .daily-menu-sheet {
+    max-width: 100% !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    border: 1.5px solid #cbd5e1 !important;
+    border-radius: 14px !important;
+  }
+}
+
 @media (max-width: 980px) {
   .kpi-grid { grid-template-columns: repeat(2, 1fr); }
   .sidebar { width: 208px; min-width: 208px; }
@@ -1215,6 +1480,11 @@ input:checked + .slider:before { transform: translateX(20px); }
         <button class="nav-item active" data-view="process" type="button">
           <span class="nav-dot" aria-hidden="true"></span>
           <span>Menü İşle</span>
+        </button>
+        <button class="nav-item" data-view="daily" type="button">
+          <span class="nav-dot" aria-hidden="true"></span>
+          <span>Günlük Liste</span>
+          <span class="nav-count" id="today-day-badge">—</span>
         </button>
         <button class="nav-item" data-view="report" type="button">
           <span class="nav-dot" aria-hidden="true"></span>
@@ -1273,6 +1543,11 @@ input:checked + .slider:before { transform: translateX(20px); }
             <button class="btn btn-secondary btn-toolbar" id="mac-btn-reprocess" type="button">Yeniden İşle</button>
             <button class="btn btn-secondary btn-toolbar" id="mac-btn-export-csv" type="button">CSV İndir</button>
             <button class="btn btn-primary btn-toolbar" id="mac-btn-export-xlsx" type="button">Excel (.xlsx) İndir</button>
+          </div>
+          <div class="mac-process-actions" id="mac-daily-actions" hidden>
+            <button class="btn btn-secondary btn-toolbar" id="mac-btn-daily-csv" type="button">CSV</button>
+            <button class="btn btn-secondary btn-toolbar" id="mac-btn-daily-xlsx" type="button">Excel (.xlsx)</button>
+            <button class="btn btn-primary btn-toolbar" id="mac-btn-daily-print" type="button">Yazdır / PDF</button>
           </div>
           <button class="btn btn-primary btn-toolbar" id="mac-btn-add-dish" type="button" hidden>+ Yeni Yemek Ekle</button>
         </div>
@@ -1374,7 +1649,104 @@ input:checked + .slider:before { transform: translateX(20px); }
           </div>
         </section>
 
-        <!-- GORUNUM 2: GUNLUK OZET -->
+        <!-- GORUNUM 2: GUNLUK LISTE (BUGUNUN MENUSU & CIKTI) -->
+        <section class="view" id="view-daily">
+          <header class="page-header win-page-header">
+            <div>
+              <h1>Günlük Liste</h1>
+              <p class="subtitle" id="daily-subtitle">Ayın bugünkü gününe ait kalorili yemek menüsünü görüntüleyin ve yazdırın.</p>
+            </div>
+            <div class="header-actions" id="daily-export-actions" hidden>
+              <button class="btn btn-secondary" id="btn-daily-csv" type="button">CSV İndir</button>
+              <button class="btn btn-secondary" id="btn-daily-xlsx" type="button">Excel (.xlsx)</button>
+              <button class="btn btn-primary" id="btn-daily-print" type="button">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <rect x="6" y="14" width="12" height="8" rx="1" stroke="currentColor" stroke-width="2"/>
+                </svg>
+                <span>Yazdır / PDF Çıktı Al</span>
+              </button>
+            </div>
+          </header>
+
+          <div class="empty-state" id="daily-empty">
+            <div class="empty-icon-box" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+                <rect x="3" y="4" width="18" height="18" rx="3" stroke="#16A34A" stroke-width="2"/>
+                <path d="M16 2v4M8 2v4M3 10h18" stroke="#16A34A" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <h3 id="daily-empty-date">Bugünün menüsü için aylık dosya bekleniyor</h3>
+            <p>Aylık Excel (.xlsx) veya CSV menünüzü yüklediğinizde ayın bugünkü gününe ait kalorili liste burada otomatik açılır ve tek tıkla yazdırılabilir.</p>
+            <button class="btn btn-primary" id="btn-daily-go-upload" type="button" style="margin-top:8px;">Menü Dosyası Yükle</button>
+          </div>
+
+          <div id="daily-content" hidden>
+            <!-- Gun secici ve durum cubugu (yazdirmada gizlenir) -->
+            <div class="daily-controls">
+              <div class="daily-status-wrap">
+                <span class="badge badge-green" id="daily-today-pill">Bugün • Ayın —. Günü</span>
+                <span class="daily-match-note" id="daily-match-note"></span>
+              </div>
+              <div class="daily-nav-group">
+                <button class="btn btn-secondary btn-sm" id="btn-daily-prev" type="button">← Önceki</button>
+                <select class="daily-select" id="daily-day-select" aria-label="Gün seçin"></select>
+                <button class="btn btn-secondary btn-sm" id="btn-daily-next" type="button">Sonraki →</button>
+                <button class="pill-btn active" id="btn-daily-today" type="button">Bugüne Dön</button>
+              </div>
+            </div>
+
+            <!-- Yazdirilabilir Gunluk Menu Karti -->
+            <article class="daily-menu-sheet" id="printable-daily-menu">
+              <div class="daily-sheet-header">
+                <div class="daily-sheet-brand">
+                  <div class="daily-sheet-logo" aria-hidden="true">
+                    <svg viewBox="0 0 256 256" width="44" height="44">
+                      <defs>
+                        <linearGradient id="g-bg-p" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" stop-color="#16A34A"/>
+                          <stop offset="100%" stop-color="#0F766E"/>
+                        </linearGradient>
+                        <linearGradient id="g-fl-p" x1="0%" y1="0%" x2="0%" y2="100%">
+                          <stop offset="0%" stop-color="#F59E0B"/>
+                          <stop offset="100%" stop-color="#EA580C"/>
+                        </linearGradient>
+                      </defs>
+                      <rect x="8" y="8" width="240" height="240" rx="56" fill="url(#g-bg-p)"/>
+                      <circle cx="128" cy="134" r="74" fill="#FFFFFF" opacity="0.98"/>
+                      <circle cx="128" cy="134" r="54" fill="none" stroke="#DCFCE7" stroke-width="6"/>
+                      <path d="M128 88 C144 108 156 121 156 139 C156 155 143 168 128 168 C113 168 100 155 100 139 C100 124 111 112 119 102 C121 110 125 113 128 113 C124 104 125 95 128 88 Z" fill="url(#g-fl-p)"/>
+                      <path d="M128 126 C135 134 140 140 140 148 C140 155 135 160 128 160 C121 160 116 155 116 148 C116 140 121 134 128 126 Z" fill="#FEF3C7"/>
+                      <path d="M144 58 C166 54 182 66 184 86 C164 89 148 79 144 58 Z" fill="#BBF7D0"/>
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="daily-sheet-kicker" id="daily-sheet-kicker">GÜNÜN YEMEK MENÜSÜ</div>
+                    <h2 class="daily-sheet-date" id="daily-sheet-date">—</h2>
+                    <div class="daily-sheet-badges">
+                      <span class="badge badge-blue" id="daily-sheet-daynum">Ayın —. Günü</span>
+                      <span class="daily-sheet-count" id="daily-sheet-count">0 çeşit yemek</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="daily-total-box">
+                  <div class="daily-total-label">GÜNLÜK TOPLAM</div>
+                  <div class="daily-total-val" id="daily-total-kcal">0 kcal</div>
+                  <div class="daily-total-sub">100g porsiyon bazlı</div>
+                </div>
+              </div>
+
+              <div class="daily-dish-list" id="daily-dish-list"></div>
+
+              <div class="daily-sheet-footer">
+                <span>Kalori değerleri 100g porsiyon bazında hesaplanmıştır. Afiyet olsun.</span>
+                <strong id="daily-footer-summary">Toplam: 0 kcal</strong>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- GORUNUM 3: GUNLUK OZET -->
         <section class="view" id="view-report">
           <header class="page-header win-page-header">
             <div>
@@ -1754,6 +2126,20 @@ input:checked + .slider:before { transform: translateX(20px); }
     const gunler = [];
     let aktifGun = {};
 
+    function parseDateParts(str) {
+      const m = String(str || "").match(/(\d{1,2})[./-](\d{1,2})(?:[./-](\d{2,4}))?/);
+      if (!m) return { gun_no: null, ay: null, yil: null };
+      const gun = parseInt(m[1], 10);
+      const ay = parseInt(m[2], 10);
+      let yil = m[3] ? parseInt(m[3], 10) : null;
+      if (yil !== null && yil < 100) yil += 2000;
+      return {
+        gun_no: gun >= 1 && gun <= 31 ? gun : null,
+        ay: ay >= 1 && ay <= 12 ? ay : null,
+        yil,
+      };
+    }
+
     grid.forEach((row, rIdx) => {
       const dateRow = isDateRow(row);
       if (dateRow) {
@@ -1762,7 +2148,16 @@ input:checked + .slider:before { transform: translateX(20px); }
           const t = cleanSpaces(c);
           if (t) {
             aktifGun[cIdx] = gunler.length;
-            gunler.push({ tarih: t, toplam_kalori: 0, yemek_sayisi: 0 });
+            const dp = parseDateParts(t);
+            gunler.push({
+              tarih: t,
+              gun_no: dp.gun_no,
+              ay: dp.ay,
+              yil: dp.yil,
+              toplam_kalori: 0,
+              yemek_sayisi: 0,
+              yemekler: [],
+            });
           }
         });
       }
@@ -1780,8 +2175,10 @@ input:checked + .slider:before { transform: translateX(20px); }
           const kal = extractCalorie(temiz);
           ist.zaten_kalorili++;
           if (kal > 0 && aktifGun[cIdx] !== undefined) {
+            const safAd = temiz.replace(/\s*\(\s*\d+\s*kcal\s*\)\s*$/i, "").trim() || temiz;
             gunler[aktifGun[cIdx]].toplam_kalori += kal;
             gunler[aktifGun[cIdx]].yemek_sayisi++;
+            gunler[aktifGun[cIdx]].yemekler.push({ ad: safAd, kalori: kal, kategori: "ANA", durum: "zaten" });
           }
           outRow.push(temiz); metaRow.push({ tip: "zaten", metin: temiz, kalori: kal }); return;
         }
@@ -1811,6 +2208,9 @@ input:checked + .slider:before { transform: translateX(20px); }
           if (aktifGun[cIdx] !== undefined) {
             gunler[aktifGun[cIdx]].toplam_kalori += res.kalori;
             gunler[aktifGun[cIdx]].yemek_sayisi++;
+            gunler[aktifGun[cIdx]].yemekler.push({
+              ad, kalori: res.kalori, kategori: res.kategori, durum: lowConf ? "inceleme" : "eslesti",
+            });
           }
           metaRow.push({
             tip: lowConf ? "inceleme" : "eslesti", metin, orijinal: temiz,
@@ -1820,6 +2220,9 @@ input:checked + .slider:before { transform: translateX(20px); }
           outRow.push(temiz);
           ist.bulunamayan++;
           if (!bulunamayanlar.includes(temiz)) bulunamayanlar.push(temiz);
+          if (aktifGun[cIdx] !== undefined) {
+            gunler[aktifGun[cIdx]].yemekler.push({ ad: temiz, kalori: 0, kategori: "DIGER", durum: "bulunamadi" });
+          }
           metaRow.push({ tip: "bulunamadi", metin: temiz, orijinal: temiz });
         }
       });
@@ -2242,6 +2645,7 @@ const state = {
   fileBase64: "",
   sheetName: "MENU",
   lastResult: null,
+  selectedDayIdx: -1,
   dictionary: [],
   dictCat: "ALL",
   tableFilter: "all",
@@ -2255,10 +2659,17 @@ const $$ = (sel) => Array.from(document.querySelectorAll(sel));
 
 const VIEW_TITLES = {
   process: "Aylık Menü Kalori Hesaplama",
+  daily: "Günlük Liste",
   report: "Günlük Kalori Özeti",
   dictionary: "Yemek Sözlüğü",
   settings: "Ayarlar & Uygulama Bilgisi",
 };
+
+const TR_MONTHS = [
+  "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran",
+  "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık",
+];
+const TR_DAYS = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
 
 const ICON_MOON =
   '<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -2301,6 +2712,7 @@ function syncMacToolbar() {
   const titleEl = $("#mac-toolbar-title");
   const pillEl = $("#mac-toolbar-pill");
   const exportGroup = $("#mac-export-actions");
+  const dailyGroup = $("#mac-daily-actions");
   const addDishBtn = $("#mac-btn-add-dish");
   if (!titleEl) return;
 
@@ -2314,6 +2726,21 @@ function syncMacToolbar() {
       pillEl.hidden = true;
     }
     exportGroup.hidden = !state.lastResult;
+    if (dailyGroup) dailyGroup.hidden = true;
+    addDishBtn.hidden = true;
+  } else if (state.activeView === "daily") {
+    const gunler = (state.lastResult && state.lastResult.gunler) || [];
+    const activeDay = gunler[state.selectedDayIdx];
+    if (activeDay) {
+      pillEl.textContent = activeDay.tarih;
+      pillEl.hidden = false;
+    } else {
+      const now = new Date();
+      pillEl.textContent = `Ayın ${now.getDate()}. Günü`;
+      pillEl.hidden = false;
+    }
+    exportGroup.hidden = true;
+    if (dailyGroup) dailyGroup.hidden = !activeDay;
     addDishBtn.hidden = true;
   } else if (state.activeView === "report") {
     const gunSayisi = state.lastResult && state.lastResult.gunler ? state.lastResult.gunler.length : 0;
@@ -2324,15 +2751,18 @@ function syncMacToolbar() {
       pillEl.hidden = true;
     }
     exportGroup.hidden = true;
+    if (dailyGroup) dailyGroup.hidden = true;
     addDishBtn.hidden = true;
   } else if (state.activeView === "dictionary") {
     pillEl.textContent = `menu.txt • ${state.dictionary.length} kayıt`;
     pillEl.hidden = false;
     exportGroup.hidden = true;
+    if (dailyGroup) dailyGroup.hidden = true;
     addDishBtn.hidden = false;
   } else {
     pillEl.hidden = true;
     exportGroup.hidden = true;
+    if (dailyGroup) dailyGroup.hidden = true;
     addDishBtn.hidden = true;
   }
 }
@@ -2482,6 +2912,7 @@ async function processCurrentFile() {
     state.sheetName = data.sheet_name || "MENU";
     state.lastResult = data;
     renderResult(data);
+    renderDailyMenu(data, true);
     renderReport(data);
     applyPlatform(state.platformPref);
     showToast("Menü başarıyla işlendi!");
@@ -2602,6 +3033,243 @@ $$("#table-filters .pill-btn").forEach((btn) => {
     renderPreviewTable();
   });
 });
+
+/* Gunluk Liste (Ayin Bugunku Gunu & Cikti Alma) */
+function todayInfo() {
+  const now = new Date();
+  const day = now.getDate();
+  const month = now.getMonth() + 1;
+  const year = now.getFullYear();
+  const label = `${day} ${TR_MONTHS[now.getMonth()]} ${year}, ${TR_DAYS[now.getDay()]}`;
+  return { day, month, year, label };
+}
+
+function initTodayBadges() {
+  const t = todayInfo();
+  const navBadge = $("#today-day-badge");
+  if (navBadge) navBadge.textContent = String(t.day);
+  const emptyTitle = $("#daily-empty-date");
+  if (emptyTitle) emptyTitle.textContent = `Bugün: ${t.label} (Ayın ${t.day}. Günü)`;
+  const sub = $("#daily-subtitle");
+  if (sub) sub.textContent = `Bugün ${t.label} — ayın ${t.day}. gününe ait kalorili menüyü görüntüleyin ve çıktı alın.`;
+}
+
+function findTodayIndex(gunler) {
+  const t = todayInfo();
+  // 1. Tam gun + ay eslesmesi
+  let idx = gunler.findIndex((g) => g.gun_no === t.day && g.ay === t.month);
+  if (idx >= 0) return { idx, exact: true };
+  // 2. Ayin ayni gunu (orn. Temmuz menusu yukluyken ayin 15'i)
+  idx = gunler.findIndex((g) => g.gun_no === t.day);
+  if (idx >= 0) return { idx, exact: true };
+  // 3. En yakin mevcut gun
+  let bestIdx = 0;
+  let bestDiff = 999;
+  gunler.forEach((g, i) => {
+    const gNo = g.gun_no || i + 1;
+    const diff = Math.abs(gNo - t.day);
+    if (diff < bestDiff) {
+      bestDiff = diff;
+      bestIdx = i;
+    }
+  });
+  return { idx: bestIdx, exact: false };
+}
+
+function renderDailyMenu(data, resetToToday = false) {
+  const gunler = (data && data.gunler) || [];
+  if (gunler.length === 0) {
+    $("#daily-empty").hidden = false;
+    $("#daily-content").hidden = true;
+    $("#daily-export-actions").hidden = true;
+    state.selectedDayIdx = -1;
+    syncMacToolbar();
+    return;
+  }
+
+  const todayMatch = findTodayIndex(gunler);
+  if (resetToToday || state.selectedDayIdx < 0 || state.selectedDayIdx >= gunler.length) {
+    state.selectedDayIdx = todayMatch.idx;
+  }
+
+  $("#daily-empty").hidden = true;
+  $("#daily-content").hidden = false;
+  $("#daily-export-actions").hidden = false;
+
+  const sel = $("#daily-day-select");
+  sel.innerHTML = gunler
+    .map((g, i) => {
+      const gunLabel = g.gun_no ? `Gün ${g.gun_no} — ` : "";
+      return `<option value="${i}">${escapeHtml(gunLabel + g.tarih)}</option>`;
+    })
+    .join("");
+  sel.value = String(state.selectedDayIdx);
+
+  renderSelectedDayCard(gunler, todayMatch);
+}
+
+function renderSelectedDayCard(gunler, todayMatch) {
+  const t = todayInfo();
+  const day = gunler[state.selectedDayIdx];
+  if (!day) return;
+
+  $("#daily-today-pill").textContent = `Bugün • Ayın ${t.day}. Günü`;
+  const noteEl = $("#daily-match-note");
+  if (day.gun_no === t.day) {
+    noteEl.textContent = "Ayın bugünkü menüsü otomatik seçildi";
+  } else if (!todayMatch.exact && state.selectedDayIdx === todayMatch.idx) {
+    noteEl.textContent = `Ayın ${t.day}. günü bu dosyada yok; en yakın gün gösteriliyor`;
+  } else {
+    noteEl.textContent = `${t.label} takvimine göre farklı bir gün inceleniyor`;
+  }
+
+  $("#btn-daily-prev").disabled = state.selectedDayIdx <= 0;
+  $("#btn-daily-next").disabled = state.selectedDayIdx >= gunler.length - 1;
+
+  const sheetTitle = (state.sheetName || "GÜNÜN YEMEK MENÜSÜ").toUpperCase();
+  $("#daily-sheet-kicker").textContent = `${sheetTitle} • GÜNÜN MENÜSÜ`;
+  $("#daily-sheet-date").textContent = day.tarih;
+  $("#daily-sheet-daynum").textContent = `Ayın ${day.gun_no || state.selectedDayIdx + 1}. Günü`;
+
+  const yemekler = day.yemekler || [];
+  $("#daily-sheet-count").textContent = `${yemekler.length} çeşit yemek`;
+  $("#daily-total-kcal").textContent = `${day.toplam_kalori} kcal`;
+  $("#daily-footer-summary").textContent = `Günlük Toplam: ${day.toplam_kalori} kcal (${yemekler.length} çeşit)`;
+
+  const listEl = $("#daily-dish-list");
+  listEl.innerHTML = yemekler
+    .map((y, idx) => {
+      const num = String(idx + 1).padStart(2, "0");
+      const badge =
+        y.durum === "bulunamadi"
+          ? `<span class="badge badge-amber">Sözlükte Yok</span>`
+          : catBadge(y.kategori);
+      const calCell =
+        y.durum === "bulunamadi"
+          ? `<span class="daily-dish-cal is-missing" data-daily-add="${escapeHtml(y.ad)}" title="Sözlüğe eklemek için tıklayın">+ Ekle</span>`
+          : `<span class="daily-dish-cal">${y.kalori} kcal</span>`;
+      return `
+        <div class="daily-dish-row">
+          <div class="daily-dish-left">
+            <span class="daily-dish-idx">${num}</span>
+            <span class="daily-dish-name">${escapeHtml(y.ad)}</span>
+          </div>
+          <div class="daily-dish-right">
+            ${badge}
+            ${calCell}
+          </div>
+        </div>
+      `;
+    })
+    .join("");
+
+  listEl.querySelectorAll("[data-daily-add]").forEach((el) => {
+    el.addEventListener("click", () => openDishModal(el.dataset.dailyAdd, "", "ANA"));
+  });
+
+  syncMacToolbar();
+}
+
+function buildSingleDayGrid() {
+  const gunler = (state.lastResult && state.lastResult.gunler) || [];
+  const day = gunler[state.selectedDayIdx];
+  if (!day) return null;
+  const rows = [
+    [`${state.sheetName || "GÜNÜN MENÜSÜ"} — GÜNLÜK KALORİ LİSTESİ`, "", ""],
+    [day.tarih, "KATEGORİ", "100G KALORİ"],
+  ];
+  (day.yemekler || []).forEach((y) => {
+    const katLabel = y.kategori === "CORBA" ? "Çorba" : y.kategori === "YARDIMCI" ? "Yardımcı" : y.kategori === "ANA" ? "Ana Yemek" : "Diğer";
+    rows.push([y.ad, katLabel, y.durum === "bulunamadi" ? "Bulunamadı" : `${y.kalori} kcal`]);
+  });
+  rows.push(["GÜNLÜK TOPLAM", `${(day.yemekler || []).length} çeşit yemek`, `${day.toplam_kalori} kcal`]);
+  return { day, rows };
+}
+
+async function exportDailyFile(format) {
+  const pack = buildSingleDayGrid();
+  if (!pack) return;
+  const gunNo = pack.day.gun_no || state.selectedDayIdx + 1;
+  const suggested = `gunluk_menu_gun_${String(gunNo).padStart(2, "0")}.${format}`;
+
+  const res = await fetch(`/api/export/${format}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      grid: pack.rows,
+      sheet_name: `GUN ${gunNo}`,
+      filename: suggested,
+    }),
+  });
+
+  if (!res.ok) {
+    showToast("Günlük liste dışa aktarılamadı.");
+    return;
+  }
+
+  const ctype = res.headers.get("Content-Type") || "";
+  if (ctype.includes("application/json")) {
+    const info = await res.json();
+    if (info.saved_path) showToast("Kaydedildi: " + info.saved_path);
+    return;
+  }
+
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = suggested;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  showToast("İndirildi: " + suggested);
+}
+
+function printDailyMenu() {
+  const gunler = (state.lastResult && state.lastResult.gunler) || [];
+  if (!gunler[state.selectedDayIdx]) {
+    showToast("Yazdırmak için önce bir menü dosyası yükleyin.");
+    return;
+  }
+  switchView("daily");
+  setTimeout(() => window.print(), 80);
+}
+
+$("#btn-daily-go-upload").addEventListener("click", () => {
+  switchView("process");
+  fileInput.click();
+});
+$("#daily-day-select").addEventListener("change", (e) => {
+  const gunler = (state.lastResult && state.lastResult.gunler) || [];
+  state.selectedDayIdx = parseInt(e.target.value, 10) || 0;
+  renderSelectedDayCard(gunler, findTodayIndex(gunler));
+});
+$("#btn-daily-prev").addEventListener("click", () => {
+  const gunler = (state.lastResult && state.lastResult.gunler) || [];
+  if (state.selectedDayIdx > 0) {
+    state.selectedDayIdx--;
+    $("#daily-day-select").value = String(state.selectedDayIdx);
+    renderSelectedDayCard(gunler, findTodayIndex(gunler));
+  }
+});
+$("#btn-daily-next").addEventListener("click", () => {
+  const gunler = (state.lastResult && state.lastResult.gunler) || [];
+  if (state.selectedDayIdx < gunler.length - 1) {
+    state.selectedDayIdx++;
+    $("#daily-day-select").value = String(state.selectedDayIdx);
+    renderSelectedDayCard(gunler, findTodayIndex(gunler));
+  }
+});
+$("#btn-daily-today").addEventListener("click", () => {
+  if (state.lastResult) renderDailyMenu(state.lastResult, true);
+});
+$("#btn-daily-print").addEventListener("click", printDailyMenu);
+$("#mac-btn-daily-print").addEventListener("click", printDailyMenu);
+$("#btn-daily-xlsx").addEventListener("click", () => exportDailyFile("xlsx"));
+$("#mac-btn-daily-xlsx").addEventListener("click", () => exportDailyFile("xlsx"));
+$("#btn-daily-csv").addEventListener("click", () => exportDailyFile("csv"));
+$("#mac-btn-daily-csv").addEventListener("click", () => exportDailyFile("csv"));
 
 /* Gunluk Ozet & Dikey Sutun Grafigi (Figma Screen 2) */
 function renderReport(data) {
@@ -2846,6 +3514,7 @@ $("#opt-threshold").addEventListener("change", () => {
 });
 
 /* Baslangic */
+initTodayBadges();
 loadDictionary();
 
 </script>

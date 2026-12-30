@@ -497,6 +497,17 @@ def menuyu_isle(
     gunler: List[Dict] = []
     aktif_gun: Dict[int, int] = {}
 
+    def _tarih_parcala(metin: str) -> Tuple[Optional[int], Optional[int], Optional[int]]:
+        m = re.search(r"(\d{1,2})[./-](\d{1,2})(?:[./-](\d{2,4}))?", metin)
+        if not m:
+            return None, None, None
+        gun = int(m.group(1))
+        ay = int(m.group(2))
+        yil = int(m.group(3)) if m.group(3) else None
+        if yil is not None and yil < 100:
+            yil += 2000
+        return (gun if 1 <= gun <= 31 else None), (ay if 1 <= ay <= 12 else None), yil
+
     for r_idx, row in enumerate(grid):
         is_date_row = _gun_satiri_mi(row)
         if is_date_row:
@@ -505,7 +516,16 @@ def menuyu_isle(
                 temiz = bosluklari_temizle(cell)
                 if temiz:
                     aktif_gun[c_idx] = len(gunler)
-                    gunler.append({"tarih": temiz, "toplam_kalori": 0, "yemek_sayisi": 0})
+                    g_no, g_ay, g_yil = _tarih_parcala(temiz)
+                    gunler.append({
+                        "tarih": temiz,
+                        "gun_no": g_no,
+                        "ay": g_ay,
+                        "yil": g_yil,
+                        "toplam_kalori": 0,
+                        "yemek_sayisi": 0,
+                        "yemekler": [],
+                    })
 
         out_row: List[str] = []
         meta_row: List[Dict] = []
@@ -527,8 +547,15 @@ def menuyu_isle(
                 kal = mevcut_kalori_cek(temiz)
                 ist["zaten_kalorili"] += 1
                 if kal > 0 and c_idx in aktif_gun:
+                    saf_ad = re.sub(r"\s*\(\s*\d+\s*kcal\s*\)\s*$", "", temiz, flags=re.IGNORECASE).strip() or temiz
                     gunler[aktif_gun[c_idx]]["toplam_kalori"] += kal
                     gunler[aktif_gun[c_idx]]["yemek_sayisi"] += 1
+                    gunler[aktif_gun[c_idx]]["yemekler"].append({
+                        "ad": saf_ad,
+                        "kalori": kal,
+                        "kategori": KAT_ANA,
+                        "durum": "zaten",
+                    })
                 meta_row.append({"tip": "zaten", "metin": temiz, "kalori": kal})
                 continue
 
@@ -573,6 +600,12 @@ def menuyu_isle(
                 if c_idx in aktif_gun:
                     gunler[aktif_gun[c_idx]]["toplam_kalori"] += sonuc.kalori
                     gunler[aktif_gun[c_idx]]["yemek_sayisi"] += 1
+                    gunler[aktif_gun[c_idx]]["yemekler"].append({
+                        "ad": yazilacak_ad,
+                        "kalori": sonuc.kalori,
+                        "kategori": sonuc.kategori,
+                        "durum": "inceleme" if dusuk_guven else "eslesti",
+                    })
 
                 meta_row.append({
                     "tip": "inceleme" if dusuk_guven else "eslesti",
@@ -588,6 +621,13 @@ def menuyu_isle(
                 ist["bulunamayan"] += 1
                 if temiz not in bulunamayanlar:
                     bulunamayanlar.append(temiz)
+                if c_idx in aktif_gun:
+                    gunler[aktif_gun[c_idx]]["yemekler"].append({
+                        "ad": temiz,
+                        "kalori": 0,
+                        "kategori": "DIGER",
+                        "durum": "bulunamadi",
+                    })
                 meta_row.append({
                     "tip": "bulunamadi",
                     "metin": temiz,

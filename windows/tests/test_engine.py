@@ -61,6 +61,10 @@ class TestMenuKaloriDesktop(unittest.TestCase):
         self.assertEqual(sonuc["istatistik"]["bulunamayan"], 0)
         self.assertEqual(sonuc["istatistik"]["toplam_eslesen"], 6)
         self.assertEqual(len(sonuc["gunler"]), 2)
+        self.assertEqual(sonuc["gunler"][0]["gun_no"], 1)
+        self.assertEqual(len(sonuc["gunler"][0]["yemekler"]), 3)
+        self.assertEqual(sonuc["gunler"][1]["gun_no"], 2)
+        self.assertEqual(sonuc["gunler"][1]["yemekler"][0]["ad"], "Nohut Yemeği")
 
         # XLSX uret ve geri oku
         xlsx_bytes = xlsx_olustur(sonuc["grid"], "TEST MENU")

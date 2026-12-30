@@ -182,6 +182,20 @@
     const gunler = [];
     let aktifGun = {};
 
+    function parseDateParts(str) {
+      const m = String(str || "").match(/(\d{1,2})[./-](\d{1,2})(?:[./-](\d{2,4}))?/);
+      if (!m) return { gun_no: null, ay: null, yil: null };
+      const gun = parseInt(m[1], 10);
+      const ay = parseInt(m[2], 10);
+      let yil = m[3] ? parseInt(m[3], 10) : null;
+      if (yil !== null && yil < 100) yil += 2000;
+      return {
+        gun_no: gun >= 1 && gun <= 31 ? gun : null,
+        ay: ay >= 1 && ay <= 12 ? ay : null,
+        yil,
+      };
+    }
+
     grid.forEach((row, rIdx) => {
       const dateRow = isDateRow(row);
       if (dateRow) {
@@ -190,7 +204,16 @@
           const t = cleanSpaces(c);
           if (t) {
             aktifGun[cIdx] = gunler.length;
-            gunler.push({ tarih: t, toplam_kalori: 0, yemek_sayisi: 0 });
+            const dp = parseDateParts(t);
+            gunler.push({
+              tarih: t,
+              gun_no: dp.gun_no,
+              ay: dp.ay,
+              yil: dp.yil,
+              toplam_kalori: 0,
+              yemek_sayisi: 0,
+              yemekler: [],
+            });
           }
         });
       }
@@ -208,8 +231,10 @@
           const kal = extractCalorie(temiz);
           ist.zaten_kalorili++;
           if (kal > 0 && aktifGun[cIdx] !== undefined) {
+            const safAd = temiz.replace(/\s*\(\s*\d+\s*kcal\s*\)\s*$/i, "").trim() || temiz;
             gunler[aktifGun[cIdx]].toplam_kalori += kal;
             gunler[aktifGun[cIdx]].yemek_sayisi++;
+            gunler[aktifGun[cIdx]].yemekler.push({ ad: safAd, kalori: kal, kategori: "ANA", durum: "zaten" });
           }
           outRow.push(temiz); metaRow.push({ tip: "zaten", metin: temiz, kalori: kal }); return;
         }
@@ -239,6 +264,9 @@
           if (aktifGun[cIdx] !== undefined) {
             gunler[aktifGun[cIdx]].toplam_kalori += res.kalori;
             gunler[aktifGun[cIdx]].yemek_sayisi++;
+            gunler[aktifGun[cIdx]].yemekler.push({
+              ad, kalori: res.kalori, kategori: res.kategori, durum: lowConf ? "inceleme" : "eslesti",
+            });
           }
           metaRow.push({
             tip: lowConf ? "inceleme" : "eslesti", metin, orijinal: temiz,
@@ -248,6 +276,9 @@
           outRow.push(temiz);
           ist.bulunamayan++;
           if (!bulunamayanlar.includes(temiz)) bulunamayanlar.push(temiz);
+          if (aktifGun[cIdx] !== undefined) {
+            gunler[aktifGun[cIdx]].yemekler.push({ ad: temiz, kalori: 0, kategori: "DIGER", durum: "bulunamadi" });
+          }
           metaRow.push({ tip: "bulunamadi", metin: temiz, orijinal: temiz });
         }
       });
