@@ -56,3 +56,17 @@ Depoyu bilgisayarınıza indirin (**Code → Download ZIP** ile indirip klasöre
 ### Kurulumsuz Tarayıcı Sürümü (Mac ve Windows)
 
 Hiçbir kurulum yapmadan kullanmak için `web/index.html` dosyasına çift tıklayıp herhangi bir tarayıcıda açmanız yeterlidir (işletim sisteminize göre Windows 11 veya macOS görünümünü otomatik seçer; **Ayarlar** sekmesinden manuel değiştirilebilir). `menu.txt` veya arayüz güncellendiğinde `python3 web/build_web.py` komutu ile `web/index.html` yeniden üretilebilir.
+
+## Programı Kaldırma / Silme
+
+Uygulama sisteme arka plan servisi veya kayıt defteri girdisi eklemez; aşağıdaki adımlarla bilgisayarınızdan tamamen silebilirsiniz:
+
+- **macOS:**
+  1. İndirdiğiniz proje klasörünü (`menu_kalorilendirme`) doğrudan Çöp Sepeti'ne taşıyıp silin.
+  2. *(İsteğe bağlı)* Sadece derlenen ikili dosyayı temizlemek için `mac` klasöründe `make clean` çalıştırabilirsiniz.
+- **Windows:**
+  1. İndirdiğiniz `MenuKalori.exe` dosyasını veya proje klasörünü (`menu_kalorilendirme`) silin.
+  2. `.exe` sürümünü kullandıysanız ve düzenlenmiş sözlük verisini de tamamen kaldırmak istiyorsanız `Win + R` tuşlarına basıp `%APPDATA%` yazın, açılan klasördeki `MenuKalori` klasörünü silin.
+  3. *(İsteğe bağlı)* Kaynak koddan derlerken kurulan Python paketlerini kaldırmak için Komut İstemi'nde `python -m pip uninstall pywebview pyinstaller` komutunu çalıştırabilirsiniz.
+- **Tarayıcı Sürümü (`web/index.html`):**
+  - `web/index.html` dosyasını silmeniz yeterlidir. Tarayıcıda saklanan özel sözlük ve tema ayarlarını da silmek isterseniz tarayıcınızın site verilerini temizleyebilirsiniz.
