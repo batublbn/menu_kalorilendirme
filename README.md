@@ -4,6 +4,15 @@ Yemek menülerindeki (CSV / Excel) kalorileri yerel `menu.txt` veritabanı üzer
 
 - **Figma Tasarım Dosyası (Windows 11 & macOS UI):** https://www.figma.com/design/pRSgW3pmIyNltsiXZBFtP6
 
+## Hemen İndir (Hazır Kurulum Dosyaları)
+
+Derlenmiş `.exe` dosyası kaynak kod klasörüne (`windows/`) değil, otomatik olarak **GitHub Releases** bölümüne yüklenir. Doğrudan tek tıkla indirebilirsiniz:
+
+- **Windows 11 / 10 (`MenuKalori.exe`):** https://github.com/batublbn/menu_kalorilendirme/releases/latest/download/MenuKalori.exe
+- **macOS (`MenuKalori-Mac.zip`):** https://github.com/batublbn/menu_kalorilendirme/releases/latest/download/MenuKalori-Mac.zip
+- **Kurulumsuz Web (`MenuKalori-Web.html`):** https://github.com/batublbn/menu_kalorilendirme/releases/latest/download/MenuKalori-Web.html
+- **Tüm Sürüm Dosyaları (Releases):** https://github.com/batublbn/menu_kalorilendirme/releases/latest
+
 ## Klasör Yapısı
 
 | Klasör / Dosya | Açıklama |
@@ -33,9 +42,8 @@ macOS, internetten indirilen ücretsiz/imzasız `.command` veya çalıştırıla
 ### Windows (`windows/`)
 
 - **Hazır `.exe` ile kurulumsuz çalıştırma (Önerilen):**
-  1. GitHub deposunda üst menüden **Actions** sekmesine girin.
-  2. En son çalışan **Build Mac & Windows Apps** kaydının altındaki **MenuKalori-Windows** dosyasını indirin.
-  3. İndirilen ZIP içindeki `MenuKalori.exe` dosyasına çift tıklayarak doğrudan çalıştırın (Python kurulumu gerekmez).
+  1. [MenuKalori.exe dosyasını doğrudan indirin](https://github.com/batublbn/menu_kalorilendirme/releases/latest/download/MenuKalori.exe) (veya sağ taraftaki **Releases** bölümünden indirin).
+  2. İndirdiğiniz `MenuKalori.exe` dosyasına çift tıklayarak doğrudan çalıştırın (Python kurulumu gerekmez).
 
 - **Bilgisayarda kaynak koddan `.exe` derleme:**
   1. [Python 3.9+](https://www.python.org/downloads/) kurun (kurulum ekranında **Add Python to PATH** seçeneğini işaretleyin).

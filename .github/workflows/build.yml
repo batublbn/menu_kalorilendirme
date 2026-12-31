@@ -84,3 +84,53 @@ jobs:
         with:
           name: MenuKalori-Windows
           path: windows/dist/MenuKalori.exe
+
+  publish-release:
+    name: Publish GitHub Release (.exe & Mac)
+    needs: [build-mac, build-windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download Windows artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: MenuKalori-Windows
+          path: release-assets/win
+
+      - name: Download macOS artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: MenuKalori-Mac
+          path: release-assets/mac
+
+      - name: Prepare release files
+        run: |
+          mkdir -p release-out
+          cp release-assets/win/MenuKalori.exe release-out/MenuKalori.exe
+          cp web/index.html release-out/MenuKalori-Web.html
+          (cd release-assets/mac && zip -r ../../release-out/MenuKalori-Mac.zip .)
+
+      - name: Create or update latest GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view latest >/dev/null 2>&1; then
+            gh release upload latest \
+              release-out/MenuKalori.exe \
+              release-out/MenuKalori-Mac.zip \
+              release-out/MenuKalori-Web.html \
+              --clobber
+          else
+            gh release create latest \
+              release-out/MenuKalori.exe \
+              release-out/MenuKalori-Mac.zip \
+              release-out/MenuKalori-Web.html \
+              --title "Menü Kalori — Güncel Sürüm (Windows .exe & macOS)" \
+              --notes "Otomatik derlenen en güncel Windows (MenuKalori.exe), macOS (MenuKalori-Mac.zip) ve kurulumsuz Web (MenuKalori-Web.html) sürümleri." \
+              --latest
+          fi
