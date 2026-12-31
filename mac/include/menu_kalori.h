@@ -29,7 +29,8 @@ typedef enum {
     AI_MOD_YOK = 0,
     AI_MOD_OLLAMA = 1,
     AI_MOD_GITHUB_FREE = 2,
-    AI_MOD_GEMINI_FREE = 3
+    AI_MOD_GEMINI_FREE = 3,
+    AI_MOD_OTOMATIK = 4
 } AiModu;
 
 typedef struct {

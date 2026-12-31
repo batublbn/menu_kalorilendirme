@@ -638,6 +638,14 @@
       return jsonResp({ items: loadStoredDict(), path: "Tarayıcı Yerel Deposu (Çevrimdışı)" });
     }
 
+    if (url === "/api/ai-status") {
+      return jsonResp({
+        active: true,
+        mode: "Open Food Facts • Türkçe Vikipedi • Akıllı Tahmin (Ücretsiz)",
+        ollama: "",
+      });
+    }
+
     if (url === "/api/dictionary/save") {
       const ad = cleanSpaces(body.ad);
       const norm = normalizeText(ad);

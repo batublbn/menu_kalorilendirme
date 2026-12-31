@@ -21,6 +21,7 @@ const char *ai_modu_adi(AiModu mod) {
         case AI_MOD_OLLAMA: return "Ollama (Yerel / Ucretsiz)";
         case AI_MOD_GITHUB_FREE: return "GitHub Models (Ucretsiz Katman)";
         case AI_MOD_GEMINI_FREE: return "Google Gemini (Ucretsiz Katman)";
+        case AI_MOD_OTOMATIK: return "Otomatik Ucretsiz Arastirma";
         case AI_MOD_YOK:
         default: return "Kapali (Yalnizca Yerel menu.txt)";
     }
@@ -78,7 +79,11 @@ void ai_ayarlarini_algila(ProgramAyar *ayar) {
             ayar->ai_model[sizeof(ayar->ai_model) - 1] = '\0';
         }
     } else {
-        ayar->ai_modu = AI_MOD_YOK;
+        ayar->ai_modu = AI_MOD_OTOMATIK;
+        if (ayar->ai_model[0] == '\0') {
+            strncpy(ayar->ai_model, "Open Food Facts + Akilli Tahmin", sizeof(ayar->ai_model) - 1);
+            ayar->ai_model[sizeof(ayar->ai_model) - 1] = '\0';
+        }
     }
 }
 
@@ -312,8 +317,206 @@ static int toplu_yanit_uygula(const char *icerik, YazilmayanKayit *liste, int ba
     return cozulen;
 }
 
+static void url_encode_sorgu(const char *giris, char *cikis, size_t max_len) {
+    static const char hex[] = "0123456789ABCDEF";
+    size_t j = 0;
+    for (size_t i = 0; giris[i] != '\0' && j + 4 < max_len; i++) {
+        unsigned char c = (unsigned char)giris[i];
+        if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') ||
+            c == '-' || c == '_' || c == '.') {
+            cikis[j++] = (char)c;
+        } else if (c == ' ') {
+            cikis[j++] = '+';
+        } else {
+            cikis[j++] = '%';
+            cikis[j++] = hex[(c >> 4) & 0x0F];
+            cikis[j++] = hex[c & 0x0F];
+        }
+    }
+    cikis[j] = '\0';
+}
+
+static int c_kural_tahmin_et(const char *orijinal, Kategori *kat_out) {
+    char norm[MAX_HUCRE_LEN];
+    char acik[MAX_HUCRE_LEN];
+    metni_normalize_et(orijinal, norm, sizeof(norm));
+    kisaltmalari_ac(norm, acik, sizeof(acik));
+
+    Kategori kat = KAT_ANA;
+    int kcal = 135;
+
+    if (strstr(acik, "corba") || strstr(acik, "tarhana") || strstr(acik, "ezogelin") ||
+        strstr(acik, "yayla") || strstr(acik, "yuvalama")) {
+        kat = KAT_CORBA;
+        kcal = (strstr(acik, "kremali") || strstr(acik, "iskembe") || strstr(acik, "paca") ||
+                strstr(acik, "dugun") || strstr(acik, "yuvalama")) ? 95 : 68;
+    } else if (strstr(acik, "salata") || strstr(acik, "coban") || strstr(acik, "sogus") || strstr(acik, "tursu")) {
+        kat = KAT_YARDIMCI;
+        if (strstr(acik, "sezar")) kcal = 115;
+        else if (strstr(acik, "rus") || strstr(acik, "amerikan") || strstr(acik, "patates") || strstr(acik, "makarna")) kcal = 135;
+        else if (strstr(acik, "tavuk") || strstr(acik, "ton") || strstr(acik, "peynir") || strstr(acik, "ceviz")) kcal = 95;
+        else kcal = 45;
+    } else if (strstr(acik, "cacik") || strstr(acik, "ayran") || strstr(acik, "komposto") || strstr(acik, "hosaf")) {
+        kat = KAT_YARDIMCI; kcal = 55;
+    } else if (strstr(acik, "meyve") || strstr(acik, "elma") || strstr(acik, "armut") || strstr(acik, "portakal") ||
+               strstr(acik, "karpuz") || strstr(acik, "kavun") || strstr(acik, "muz") || strstr(acik, "cilek")) {
+        kat = KAT_YARDIMCI; kcal = 60;
+    } else if (strstr(acik, "yogurt")) {
+        kat = KAT_YARDIMCI; kcal = 65;
+    } else if (strstr(acik, "baklava") || strstr(acik, "kadayif") || strstr(acik, "tulumba") ||
+               strstr(acik, "revani") || strstr(acik, "lokma") || strstr(acik, "kunefe") || strstr(acik, "helva") || strstr(acik, "sekerpare")) {
+        kat = KAT_YARDIMCI; kcal = 315;
+    } else if (strstr(acik, "profiterol") || strstr(acik, "tiramisu") || strstr(acik, "cheesecake") ||
+               strstr(acik, "pasta") || strstr(acik, "brownie") || strstr(acik, "ekler")) {
+        kat = KAT_YARDIMCI; kcal = 275;
+    } else if (strstr(acik, "sutlac") || strstr(acik, "kazandibi") || strstr(acik, "muhallebi") ||
+               strstr(acik, "trilece") || strstr(acik, "puding") || strstr(acik, "asure") || strstr(acik, "gullac")) {
+        kat = KAT_YARDIMCI; kcal = 165;
+    } else if (strstr(acik, "tatli") || strstr(acik, "kek") || strstr(acik, "kurabiye")) {
+        kat = KAT_YARDIMCI; kcal = 240;
+    } else if (strstr(acik, "borek") || strstr(acik, "gozleme") || strstr(acik, "pide") ||
+               strstr(acik, "pizza") || strstr(acik, "manti") || strstr(acik, "lahmacun") || strstr(acik, "siron")) {
+        kat = KAT_YARDIMCI; kcal = 245;
+    } else if (strstr(acik, "pilav") || strstr(acik, "makarna") || strstr(acik, "eriste") ||
+               strstr(acik, "spagetti") || strstr(acik, "bulgur") || strstr(acik, "kuskus")) {
+        kat = KAT_YARDIMCI; kcal = 165;
+    } else if (strstr(acik, "kisir") || strstr(acik, "humus")) {
+        kat = KAT_YARDIMCI; kcal = 165;
+    } else if (strstr(acik, "piyaz") || strstr(acik, "haydari") || strstr(acik, "pure")) {
+        kat = KAT_YARDIMCI; kcal = 115;
+    } else if (strstr(acik, "doner") || strstr(acik, "iskender") || strstr(acik, "kebap") ||
+               strstr(acik, "kofte") || strstr(acik, "biftek") || strstr(acik, "pirzola") ||
+               strstr(acik, "kavurma") || strstr(acik, "tandir") || strstr(acik, "ciger")) {
+        kat = KAT_ANA; kcal = 225;
+    } else if (strstr(acik, "etli") || strstr(acik, "kiymali") || strstr(acik, "kusbasi") ||
+               strstr(acik, "karniyarik") || strstr(acik, "musakka") || strstr(acik, "hunkar")) {
+        kat = KAT_ANA; kcal = 165;
+    } else if (strstr(acik, "tavuk") || strstr(acik, "pilic") || strstr(acik, "baget") ||
+               strstr(acik, "kanat") || strstr(acik, "snitzel") || strstr(acik, "hindi") || strstr(acik, "sote")) {
+        kat = KAT_ANA; kcal = 175;
+    } else if (strstr(acik, "balik") || strstr(acik, "somon") || strstr(acik, "levrek") ||
+               strstr(acik, "cupra") || strstr(acik, "hamsi") || strstr(acik, "ton")) {
+        kat = KAT_ANA; kcal = 170;
+    } else if (strstr(acik, "fasulye") || strstr(acik, "nohut") || strstr(acik, "barbunya") ||
+               strstr(acik, "mercimek") || strstr(acik, "bezelye")) {
+        kat = KAT_ANA; kcal = 140;
+    } else if (strstr(acik, "dolma") || strstr(acik, "sarma") || strstr(acik, "imambayildi")) {
+        kat = KAT_ANA; kcal = 135;
+    } else if (strstr(acik, "ispanak") || strstr(acik, "pirasa") || strstr(acik, "kabak") ||
+               strstr(acik, "patlican") || strstr(acik, "karnabahar") || strstr(acik, "brokoli") ||
+               strstr(acik, "bamya") || strstr(acik, "semizotu") || strstr(acik, "kereviz") ||
+               strstr(acik, "enginar") || strstr(acik, "turlu")) {
+        kat = KAT_ANA; kcal = 95;
+    }
+
+    if (!strstr(acik, "salata")) {
+        if (strstr(acik, "kizartma") || strstr(acik, "pane")) kcal += 40;
+        if (strstr(acik, "kremali") || strstr(acik, "kasarli") || strstr(acik, "tereyagli") || strstr(acik, "besamel")) kcal += 25;
+        if (strstr(acik, "zeytinyagli") || strstr(acik, "soslu")) kcal += 15;
+        if (strstr(acik, "haslama") || strstr(acik, "buharda") || strstr(acik, "diyet")) kcal -= 15;
+    }
+
+    int alt = (kat == KAT_CORBA) ? 35 : (kat == KAT_YARDIMCI ? 20 : 70);
+    int ust = (kat == KAT_CORBA) ? 160 : (kat == KAT_YARDIMCI ? 420 : 380);
+    if (kcal < alt) kcal = alt;
+    if (kcal > ust) kcal = ust;
+    kcal = ((kcal + 2) / 5) * 5;
+
+    *kat_out = kat;
+    return kcal;
+}
+
+static int open_food_facts_sorgula(const char *yemek_adi, Kategori kat) {
+    char enc[512];
+    url_encode_sorgu(yemek_adi, enc, sizeof(enc));
+
+    char cfg_path[] = "/tmp/menu_kalori_off_XXXXXX";
+    FILE *cfg_fp = NULL;
+    if (!gecici_dosya_olustur(cfg_path, &cfg_fp)) return -1;
+
+    fprintf(cfg_fp, "silent\n");
+    fprintf(cfg_fp, "max-time = 4\n");
+    fprintf(cfg_fp, "connect-timeout = 2\n");
+    fprintf(cfg_fp, "user-agent = \"MenuKaloriCLI/1.0\"\n");
+    fprintf(cfg_fp, "url = \"https://tr.openfoodfacts.org/cgi/search.pl?search_terms=%s&search_simple=1&action=process&json=1&page_size=4&fields=product_name,nutriments\"\n", enc);
+    fclose(cfg_fp);
+
+    char komut[512];
+    snprintf(komut, sizeof(komut), "curl -K %s 2>/dev/null", cfg_path);
+    FILE *pipe = popen(komut, "r");
+    if (!pipe) {
+        unlink(cfg_path);
+        return -1;
+    }
+
+    char yanit[16384];
+    size_t toplam = 0;
+    char buf[512];
+    while (fgets(buf, sizeof(buf), pipe) != NULL) {
+        size_t n = strlen(buf);
+        if (toplam + n < sizeof(yanit) - 1) {
+            memcpy(yanit + toplam, buf, n);
+            toplam += n;
+            yanit[toplam] = '\0';
+        }
+    }
+    int status = pclose(pipe);
+    unlink(cfg_path);
+
+    if (status != 0 || toplam == 0) return -1;
+
+    int alt = (kat == KAT_CORBA) ? 35 : (kat == KAT_YARDIMCI ? 20 : 70);
+    int ust = (kat == KAT_CORBA) ? 160 : (kat == KAT_YARDIMCI ? 420 : 380);
+
+    const char *p = yanit;
+    int toplam_kcal = 0;
+    int adet = 0;
+    while ((p = strstr(p, "\"energy-kcal_100g\"")) != NULL && adet < 4) {
+        p = strchr(p + 18, ':');
+        if (!p) break;
+        p++;
+        while (*p && isspace((unsigned char)*p)) p++;
+        double val = atof(p);
+        int iv = (int)(val + 0.5);
+        if (iv >= alt && iv <= ust) {
+            toplam_kcal += iv;
+            adet++;
+        }
+    }
+
+    return (adet > 0) ? (toplam_kcal / adet) : -1;
+}
+
+static int otomatik_arastir_ve_coz(const ProgramAyar *ayar, YazilmayanKayit *liste, int adet) {
+    int cozulen = 0;
+    for (int i = 0; i < adet; i++) {
+        if (liste[i].cozuldu) continue;
+        Kategori kat = KAT_ANA;
+        int tahmin = c_kural_tahmin_et(liste[i].orijinal, &kat);
+        int off_kcal = open_food_facts_sorgula(liste[i].orijinal, kat);
+        int final_kcal = (off_kcal > 0) ? off_kcal : tahmin;
+
+        bosluklari_temizle(liste[i].orijinal, liste[i].duzeltilmis, sizeof(liste[i].duzeltilmis));
+        liste[i].kalori = final_kcal;
+        liste[i].kategori = kat;
+        liste[i].cozuldu = 1;
+        cozulen++;
+
+        if (ayar->debug) {
+            printf("  [DEBUG Arastirma] '%s' -> %d kcal (%s)\n",
+                   liste[i].orijinal, final_kcal,
+                   off_kcal > 0 ? "Open Food Facts" : "Akilli Tahmin");
+        }
+    }
+    return cozulen;
+}
+
 int ai_toplu_coz(const ProgramAyar *ayar, YazilmayanKayit *liste, int adet) {
     if (ayar->ai_modu == AI_MOD_YOK || adet <= 0) return 0;
+
+    if (ayar->ai_modu == AI_MOD_OTOMATIK) {
+        return otomatik_arastir_ve_coz(ayar, liste, adet);
+    }
 
     int toplam_cozulen = 0;
     const int paket_boyutu = 15;
@@ -336,19 +539,22 @@ int ai_toplu_coz(const ProgramAyar *ayar, YazilmayanKayit *liste, int adet) {
 
         char yanit[16384];
         if (!ai_http_istek_at(ayar, prompt, yanit, sizeof(yanit))) {
-            printf("Uyari: AI istegi basarisiz oldu (%s). Yerel sonuclar korunuyor.\n",
+            printf("Uyari: LLM istegi basarisiz oldu (%s). Ucretsiz otomatik arastirmaya geciliyor...\n",
                    ai_modu_adi(ayar->ai_modu));
             break;
         }
 
         char icerik[8192];
         if (!json_content_ayristir(yanit, icerik, sizeof(icerik))) {
-            printf("Uyari: AI yaniti ayristirilamadi (%s).\n", ai_modu_adi(ayar->ai_modu));
+            printf("Uyari: AI yaniti ayristirilamadi (%s). Otomatik arastirmaya geciliyor...\n",
+                   ai_modu_adi(ayar->ai_modu));
             continue;
         }
 
         toplam_cozulen += toplu_yanit_uygula(icerik, liste, bas, mevcut_adet);
     }
 
+    /* LLM tarafindan cozulemeyen kaldiysa ucretsiz otomatik arastirma yedegi ile tamamla */
+    toplam_cozulen += otomatik_arastir_ve_coz(ayar, liste, adet);
     return toplam_cozulen;
 }

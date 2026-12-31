@@ -25,7 +25,7 @@ from engine import (
     menuyu_isle,
     xlsx_olustur,
 )
-from researcher import coklu_yemek_arastir
+from researcher import ai_durumu_al, coklu_yemek_arastir
 
 
 def resource_root() -> str:
@@ -107,6 +107,8 @@ def handler_olustur(app_state: AppState, ui_dir: str):
                 with app_state.lock:
                     items = hafiza_sozlugu_listele(app_state.hafiza)
                 self._send_json({"items": items, "path": app_state.menu_path})
+            elif path == "/api/ai-status":
+                self._send_json(ai_durumu_al())
             elif path == "/api/health":
                 self._send_json({"ok": True, "count": len(app_state.hafiza.kayitlar)})
             else:

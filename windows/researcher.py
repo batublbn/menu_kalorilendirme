@@ -278,10 +278,26 @@ def _vikipedi_ve_web_ara(yemek_adi: str, kategori: str, timeout: float = 5.0) ->
     return None
 
 
-def _ollama_yerel_ara(yemek_adi: str, kategori: str, timeout: float = 2.5) -> Optional[int]:
+def _ollama_model_bul(host: str, timeout: float = 0.8) -> Optional[str]:
+    """Yerel Ollama aciksa kurulu ilk modeli (veya OLLAMA_MODEL'i) otomatik bulur."""
+    tercih = os.environ.get("OLLAMA_MODEL", "").strip()
+    data = _http_get_json(f"{host}/api/tags", timeout=timeout)
+    if not data or not isinstance(data.get("models"), list) or len(data["models"]) == 0:
+        return None
+    adlar = [str(m.get("name", "")).strip() for m in data["models"] if m.get("name")]
+    if not adlar:
+        return None
+    if tercih and any(a == tercih or a.startswith(tercih + ":") for a in adlar):
+        return tercih
+    return adlar[0]
+
+
+def _ollama_yerel_ara(yemek_adi: str, kategori: str, timeout: float = 4.0) -> Optional[int]:
     """Bilgisayarda yerel ucretsiz Ollama calisiyorsa kalori sorar (calismiyorsa hizlica atlar)."""
     host = os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434").rstrip("/")
-    model = os.environ.get("OLLAMA_MODEL", "llama3.2")
+    model = _ollama_model_bul(host, timeout=0.8)
+    if not model:
+        return None
     alt, ust = _KATEGORI_ARALIK.get(kategori, (25, 500))
 
     payload = json.dumps({
@@ -313,6 +329,81 @@ def _ollama_yerel_ara(yemek_adi: str, kategori: str, timeout: float = 2.5) -> Op
     except Exception:
         return None
     return None
+
+
+def _ucretsiz_llm_ara(yemek_adi: str, kategori: str, timeout: float = 6.0) -> Optional[Tuple[int, str]]:
+    """Istege bagli ucretsiz Gemini veya GitHub Models katmani tanimliysa kullanir."""
+    gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    github_tok = os.environ.get("GITHUB_TOKEN", "").strip()
+    if not gemini_key and not github_tok:
+        return None
+
+    alt, ust = _KATEGORI_ARALIK.get(kategori, (25, 500))
+    if gemini_key:
+        url = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
+        token = gemini_key
+        model = os.environ.get("AI_MODEL", "gemini-2.0-flash")
+        kaynak = f"Gemini AI ({model})"
+    else:
+        url = "https://models.inference.ai.azure.com/chat/completions"
+        token = github_tok
+        model = os.environ.get("AI_MODEL", "gpt-4o-mini")
+        kaynak = f"GitHub Models ({model})"
+
+    payload = json.dumps({
+        "model": model,
+        "temperature": 0,
+        "messages": [{
+            "role": "user",
+            "content": (
+                f"Turk mutfagindaki '{yemek_adi}' yemeginin 100 graminda ortalama kac kcal kalori vardir? "
+                "Sadece tek bir tam sayi yaz (ornek: 145)."
+            ),
+        }],
+    }).encode("utf-8")
+
+    req = urllib.request.Request(
+        url,
+        data=payload,
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {token}",
+            "User-Agent": USER_AGENT,
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            if resp.status != 200:
+                return None
+            body = json.loads(resp.read().decode("utf-8", errors="replace"))
+            content = str(((body.get("choices") or [{}])[0].get("message") or {}).get("content", ""))
+            m = re.search(r"\b(\d{2,3})\b", content)
+            if m:
+                v = int(m.group(1))
+                if alt <= v <= ust:
+                    return v, kaynak
+    except Exception:
+        return None
+    return None
+
+
+def ai_durumu_al() -> Dict:
+    """Aktif ucretsiz AI & kalori arastirma kaynaklarini raporlar."""
+    kaynaklar = ["Open Food Facts", "Türkçe Vikipedi & Web", "Akıllı Tahmin (Çevrimdışı)"]
+    host = os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434").rstrip("/")
+    ollama_model = _ollama_model_bul(host, timeout=0.4)
+    if ollama_model:
+        kaynaklar.insert(0, f"Ollama Yerel AI ({ollama_model})")
+    if os.environ.get("GEMINI_API_KEY", "").strip():
+        kaynaklar.insert(0, "Gemini AI (Ücretsiz Katman)")
+    elif os.environ.get("GITHUB_TOKEN", "").strip():
+        kaynaklar.insert(0, "GitHub Models (Ücretsiz Katman)")
+    return {
+        "active": True,
+        "mode": " • ".join(kaynaklar),
+        "ollama": ollama_model or "",
+    }
 
 
 def yemek_kalorisi_arastir(yemek_adi: str, cevrimici: bool = True, timeout: float = 4.5) -> Dict:
@@ -347,8 +438,8 @@ def yemek_kalorisi_arastir(yemek_adi: str, cevrimici: bool = True, timeout: floa
                 "kaynak": web_res[1],
             }
 
-        # 3. Yerel ucretsiz Ollama (eger aciksa)
-        ollama_kcal = _ollama_yerel_ara(orijinal, kategori, timeout=1.5)
+        # 3. Yerel ucretsiz Ollama (eger aciksa) veya istege bagli ucretsiz LLM katmani
+        ollama_kcal = _ollama_yerel_ara(orijinal, kategori, timeout=3.5)
         if ollama_kcal is not None:
             return {
                 "orijinal": orijinal,
@@ -356,6 +447,16 @@ def yemek_kalorisi_arastir(yemek_adi: str, cevrimici: bool = True, timeout: floa
                 "kalori": ollama_kcal,
                 "kategori": kategori,
                 "kaynak": "Ollama (Yerel AI)",
+            }
+
+        llm_res = _ucretsiz_llm_ara(orijinal, kategori, timeout=5.0)
+        if llm_res is not None:
+            return {
+                "orijinal": orijinal,
+                "ad": standart_ad,
+                "kalori": llm_res[0],
+                "kategori": kategori,
+                "kaynak": llm_res[1],
             }
 
     # 4. Cevrimdisi Turk mutfagi bilesen tahmini (garantili ucretsiz yedek)

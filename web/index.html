@@ -2314,6 +2314,14 @@ input:checked + .slider:before { transform: translateX(20px); }
 
             <div class="setting-row">
               <div>
+                <div class="setting-title">AI &amp; Kalori Araştırma Motoru</div>
+                <div class="setting-desc" id="settings-ai-status">Open Food Facts • Vikipedi • Akıllı Tahmin (Ücretsiz)</div>
+              </div>
+              <span class="badge badge-green">Aktif • Ücretsiz</span>
+            </div>
+
+            <div class="setting-row">
+              <div>
                 <div class="setting-title">Yerel sözlük dosyası</div>
                 <div class="setting-desc" id="settings-menu-path">Yükleniyor...</div>
               </div>
@@ -3006,6 +3014,14 @@ input:checked + .slider:before { transform: translateX(20px); }
 
     if (url === "/api/dictionary") {
       return jsonResp({ items: loadStoredDict(), path: "Tarayıcı Yerel Deposu (Çevrimdışı)" });
+    }
+
+    if (url === "/api/ai-status") {
+      return jsonResp({
+        active: true,
+        mode: "Open Food Facts • Türkçe Vikipedi • Akıllı Tahmin (Ücretsiz)",
+        ollama: "",
+      });
     }
 
     if (url === "/api/dictionary/save") {
@@ -4783,9 +4799,20 @@ $("#mac-btn-builder-xlsx").addEventListener("click", () => exportBuilderFile("xl
 $("#btn-builder-csv").addEventListener("click", () => exportBuilderFile("csv"));
 
 /* Baslangic */
+async function loadAiStatus() {
+  try {
+    const res = await fetch("/api/ai-status");
+    if (!res.ok) return;
+    const data = await res.json();
+    const el = $("#settings-ai-status");
+    if (el && data.mode) el.textContent = data.mode;
+  } catch (_) {}
+}
+
 initTodayBadges();
 initBuilder();
 loadDictionary();
+loadAiStatus();
 
 </script>
 </body>

@@ -202,11 +202,33 @@ static void test_uctan_uca_csv(void) {
     unlink(out_path);
 }
 
+static void test_otomatik_ai_modu(void) {
+    ProgramAyar ayar;
+    memset(&ayar, 0, sizeof(ayar));
+    ayar.ai_devre_disi = 0;
+    ai_ayarlarini_algila(&ayar);
+    ASSERT_TRUE(ayar.ai_modu != AI_MOD_YOK, "Varsayilan AI modu kapali olmamali");
+
+    YazilmayanKayit liste[2];
+    memset(liste, 0, sizeof(liste));
+    strncpy(liste[0].orijinal, "KARIŞIK SALATA", sizeof(liste[0].orijinal) - 1);
+    strncpy(liste[1].orijinal, "KREMALI MANTAR ÇORBASI", sizeof(liste[1].orijinal) - 1);
+
+    ayar.ai_modu = AI_MOD_OTOMATIK;
+    int cozulen = ai_toplu_coz(&ayar, liste, 2);
+    ASSERT_EQ_INT(2, cozulen, "Otomatik AI modu 2 eksik yemegi de cozmeli");
+    ASSERT_TRUE(liste[0].cozuldu && liste[0].kalori >= 20 && liste[0].kalori <= 100, "KARISIK SALATA makul kalori");
+    ASSERT_EQ_INT(KAT_YARDIMCI, liste[0].kategori, "KARISIK SALATA yardimci kategori");
+    ASSERT_TRUE(liste[1].cozuldu && liste[1].kalori >= 50 && liste[1].kalori <= 150, "KREMALI MANTAR CORBASI makul kalori");
+    ASSERT_EQ_INT(KAT_CORBA, liste[1].kategori, "KREMALI MANTAR CORBASI corba kategori");
+}
+
 int main(void) {
     test_normalizasyon();
     test_eslestirme_motoru();
     test_csv_ve_json();
     test_uctan_uca_csv();
+    test_otomatik_ai_modu();
 
     printf("\nTest Sonucu: %d/%d basarili.\n", toplam_test - basarisiz_test, toplam_test);
     return (basarisiz_test == 0) ? 0 : 1;

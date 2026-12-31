@@ -1542,6 +1542,17 @@ $("#mac-btn-builder-xlsx").addEventListener("click", () => exportBuilderFile("xl
 $("#btn-builder-csv").addEventListener("click", () => exportBuilderFile("csv"));
 
 /* Baslangic */
+async function loadAiStatus() {
+  try {
+    const res = await fetch("/api/ai-status");
+    if (!res.ok) return;
+    const data = await res.json();
+    const el = $("#settings-ai-status");
+    if (el && data.mode) el.textContent = data.mode;
+  } catch (_) {}
+}
+
 initTodayBadges();
 initBuilder();
 loadDictionary();
+loadAiStatus();
