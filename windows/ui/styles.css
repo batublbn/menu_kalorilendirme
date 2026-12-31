@@ -1186,6 +1186,262 @@ input:checked + .slider:before { transform: translateX(20px); }
 
 .toast[hidden] { display: none; }
 
+/* Menu Olustur (Builder) */
+.builder-config-card {
+  padding: 16px 20px 14px;
+}
+
+.builder-config-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.builder-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.builder-field label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.builder-field input,
+.builder-field select {
+  padding: 8px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text);
+  font-size: 13px;
+  outline: none;
+}
+
+.builder-field input:focus,
+.builder-field select:focus {
+  border-color: var(--primary);
+}
+
+.builder-field-title {
+  flex: 1;
+  min-width: 210px;
+}
+
+.builder-field-sm input {
+  width: 96px;
+}
+
+.builder-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+  padding-bottom: 9px;
+  cursor: pointer;
+}
+
+.builder-config-btns {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  padding-bottom: 2px;
+}
+
+.builder-summary-strip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  font-size: 12.5px;
+  color: var(--text-muted);
+  flex-wrap: wrap;
+}
+
+.builder-summary-strip strong {
+  color: var(--primary);
+}
+
+.builder-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.95fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.builder-left {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.builder-day-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
+  gap: 8px;
+  padding: 14px 16px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.builder-day-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.15s;
+}
+
+.builder-day-chip:hover {
+  border-color: var(--primary);
+}
+
+.builder-day-chip.active {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+}
+
+.builder-day-chip-top {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.builder-day-chip-cal {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.builder-day-chip-cal.empty {
+  color: var(--text-subtle);
+  font-weight: 400;
+}
+
+.builder-day-dishes {
+  padding: 10px 18px;
+  min-height: 150px;
+}
+
+.builder-empty-day {
+  padding: 28px 12px;
+  text-align: center;
+  color: var(--text-subtle);
+  font-size: 13px;
+}
+
+.builder-dish-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 4px;
+  border-bottom: 1px solid var(--border);
+}
+
+.builder-dish-row:last-child {
+  border-bottom: none;
+}
+
+.builder-dish-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.builder-dish-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.builder-custom-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 18px;
+  border-top: 1px solid var(--border);
+  background: var(--surface-alt);
+}
+
+.builder-custom-form input {
+  flex: 1;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  outline: none;
+}
+
+.builder-custom-form input:focus {
+  border-color: var(--primary);
+}
+
+.builder-picker-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.builder-picker-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.builder-picker-list {
+  max-height: 455px;
+  overflow-y: auto;
+  padding: 6px 14px 12px;
+}
+
+.builder-pick-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 4px;
+  border-bottom: 1px solid var(--border);
+}
+
+.builder-pick-row:last-child {
+  border-bottom: none;
+}
+
+.builder-pick-name {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.builder-pick-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: var(--primary);
+  font-weight: 600;
+}
+
 /* Gunluk Liste & Yazdirilabilir Menu Karti */
 .daily-controls {
   display: flex;

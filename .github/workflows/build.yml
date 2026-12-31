@@ -24,11 +24,15 @@ jobs:
 
       - name: Package macOS release
         run: |
-          mkdir -p dist-mac
-          cp mac/menu_kalori dist-mac/
-          cp mac/kur_ve_calistir.command dist-mac/
+          mkdir -p dist-mac/mac dist-mac/windows dist-mac/web
+          cp mac/menu_kalori mac/kur_ve_calistir.command mac/arayuz_baslat.command mac/kur_mac.sh mac/Makefile dist-mac/mac/
+          cp -r mac/include mac/src dist-mac/mac/
+          cp windows/app.py windows/engine.py windows/researcher.py dist-mac/windows/
+          cp -r windows/ui dist-mac/windows/
+          cp web/index.html dist-mac/web/
           cp menu.txt dist-mac/
-          chmod +x dist-mac/menu_kalori dist-mac/kur_ve_calistir.command
+          chmod +x dist-mac/mac/menu_kalori dist-mac/mac/kur_ve_calistir.command dist-mac/mac/arayuz_baslat.command dist-mac/mac/kur_mac.sh
+          codesign --force --sign - dist-mac/mac/menu_kalori || true
 
       - name: Upload macOS artifact
         uses: actions/upload-artifact@v4

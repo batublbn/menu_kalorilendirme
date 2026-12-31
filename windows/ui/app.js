@@ -13,6 +13,16 @@ const state = {
   autoResearch: true,
   isResearching: false,
   researchedItems: [],
+  builder: {
+    month: new Date().getMonth(),
+    year: new Date().getFullYear(),
+    includeWeekends: true,
+    targetKcal: 650,
+    title: "",
+    days: [],
+    selectedIdx: 0,
+    catFilter: "ALL",
+  },
   platformPref: "auto",
 };
 
@@ -21,6 +31,7 @@ const $$ = (sel) => Array.from(document.querySelectorAll(sel));
 
 const VIEW_TITLES = {
   process: "Aylık Menü Kalori Hesaplama",
+  builder: "Menü Oluştur",
   daily: "Günlük Liste",
   report: "Günlük Kalori Özeti",
   dictionary: "Yemek Sözlüğü",
@@ -74,11 +85,16 @@ function syncMacToolbar() {
   const titleEl = $("#mac-toolbar-title");
   const pillEl = $("#mac-toolbar-pill");
   const exportGroup = $("#mac-export-actions");
+  const builderGroup = $("#mac-builder-actions");
   const dailyGroup = $("#mac-daily-actions");
   const addDishBtn = $("#mac-btn-add-dish");
   if (!titleEl) return;
 
   titleEl.textContent = VIEW_TITLES[state.activeView] || "Menü Kalori";
+  if (exportGroup) exportGroup.hidden = true;
+  if (builderGroup) builderGroup.hidden = true;
+  if (dailyGroup) dailyGroup.hidden = true;
+  if (addDishBtn) addDishBtn.hidden = true;
 
   if (state.activeView === "process") {
     if (state.fileName) {
@@ -87,9 +103,12 @@ function syncMacToolbar() {
     } else {
       pillEl.hidden = true;
     }
-    exportGroup.hidden = !state.lastResult;
-    if (dailyGroup) dailyGroup.hidden = true;
-    addDishBtn.hidden = true;
+    if (exportGroup) exportGroup.hidden = !state.lastResult;
+  } else if (state.activeView === "builder") {
+    const filled = state.builder.days.filter((d) => d.yemekler.length > 0).length;
+    pillEl.textContent = `${TR_MONTHS[state.builder.month]} ${state.builder.year} • ${filled}/${state.builder.days.length} gün`;
+    pillEl.hidden = false;
+    if (builderGroup) builderGroup.hidden = false;
   } else if (state.activeView === "daily") {
     const gunler = (state.lastResult && state.lastResult.gunler) || [];
     const activeDay = gunler[state.selectedDayIdx];
@@ -101,9 +120,7 @@ function syncMacToolbar() {
       pillEl.textContent = `Ayın ${now.getDate()}. Günü`;
       pillEl.hidden = false;
     }
-    exportGroup.hidden = true;
     if (dailyGroup) dailyGroup.hidden = !activeDay;
-    addDishBtn.hidden = true;
   } else if (state.activeView === "report") {
     const gunSayisi = state.lastResult && state.lastResult.gunler ? state.lastResult.gunler.length : 0;
     if (gunSayisi > 0) {
@@ -112,20 +129,12 @@ function syncMacToolbar() {
     } else {
       pillEl.hidden = true;
     }
-    exportGroup.hidden = true;
-    if (dailyGroup) dailyGroup.hidden = true;
-    addDishBtn.hidden = true;
   } else if (state.activeView === "dictionary") {
     pillEl.textContent = `menu.txt • ${state.dictionary.length} kayıt`;
     pillEl.hidden = false;
-    exportGroup.hidden = true;
-    if (dailyGroup) dailyGroup.hidden = true;
-    addDishBtn.hidden = false;
+    if (addDishBtn) addDishBtn.hidden = false;
   } else {
     pillEl.hidden = true;
-    exportGroup.hidden = true;
-    if (dailyGroup) dailyGroup.hidden = true;
-    addDishBtn.hidden = true;
   }
 }
 
@@ -822,6 +831,7 @@ async function loadDictionary() {
   $("#dict-count-badge").textContent = state.dictionary.length;
   $("#settings-menu-path").textContent = data.path || "menu.txt";
   renderDictionary();
+  renderBuilderPicker();
   syncMacToolbar();
 }
 
@@ -1020,6 +1030,518 @@ $("#opt-threshold").addEventListener("change", () => {
   if (state.fileBase64) processCurrentFile();
 });
 
+/* Menu Olustur (Aylik Menu Planlayici) */
+const BUILDER_DRAFT_KEY = "mk-builder-draft-v1";
+const TR_DAYS_SHORT = ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"];
+
+function defaultBuilderTitle(monthIdx, year) {
+  return `${TR_MONTHS[monthIdx].toLocaleUpperCase("tr-TR")} ${year} YEMEK MENÜSÜ`;
+}
+
+function buildMonthDays(monthIdx, year, includeWeekends, preserveMap = {}) {
+  const count = new Date(year, monthIdx + 1, 0).getDate();
+  const list = [];
+  for (let d = 1; d <= count; d++) {
+    const dt = new Date(year, monthIdx, d);
+    const dow = dt.getDay();
+    if (!includeWeekends && (dow === 0 || dow === 6)) continue;
+    const dd = String(d).padStart(2, "0");
+    const mm = String(monthIdx + 1).padStart(2, "0");
+    const tarih = `${dd}.${mm}.${year} ${TR_DAYS[dow].toLocaleUpperCase("tr-TR")}`;
+    list.push({
+      gun_no: d,
+      ay: monthIdx + 1,
+      yil: year,
+      shortLabel: `${dd} ${TR_DAYS_SHORT[dow]}`,
+      tarih,
+      yemekler: preserveMap[d] ? preserveMap[d].map((x) => ({ ...x })) : [],
+    });
+  }
+  return list;
+}
+
+function saveBuilderDraft() {
+  try {
+    localStorage.setItem(BUILDER_DRAFT_KEY, JSON.stringify({
+      month: state.builder.month,
+      year: state.builder.year,
+      includeWeekends: state.builder.includeWeekends,
+      targetKcal: state.builder.targetKcal,
+      title: state.builder.title,
+      days: state.builder.days,
+    }));
+  } catch (_) {}
+}
+
+function initBuilder() {
+  const monthSel = $("#builder-month");
+  if (!monthSel) return;
+  monthSel.innerHTML = TR_MONTHS.map((m, i) => `<option value="${i}">${m}</option>`).join("");
+
+  let loaded = false;
+  try {
+    const raw = localStorage.getItem(BUILDER_DRAFT_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.days) && parsed.days.length > 0) {
+        state.builder.month = parsed.month;
+        state.builder.year = parsed.year;
+        state.builder.includeWeekends = parsed.includeWeekends !== false;
+        state.builder.targetKcal = parsed.targetKcal || 650;
+        state.builder.title = parsed.title || defaultBuilderTitle(parsed.month, parsed.year);
+        state.builder.days = parsed.days;
+        loaded = true;
+      }
+    }
+  } catch (_) {}
+
+  if (!loaded) {
+    const now = new Date();
+    state.builder.month = now.getMonth();
+    state.builder.year = now.getFullYear();
+    state.builder.title = defaultBuilderTitle(state.builder.month, state.builder.year);
+    state.builder.days = buildMonthDays(state.builder.month, state.builder.year, state.builder.includeWeekends);
+  }
+
+  monthSel.value = String(state.builder.month);
+  $("#builder-year").value = String(state.builder.year);
+  $("#builder-title").value = state.builder.title;
+  $("#builder-target-kcal").value = String(state.builder.targetKcal);
+  $("#builder-weekends").checked = state.builder.includeWeekends;
+
+  const todayDay = new Date().getDate();
+  const todayPos = state.builder.days.findIndex((d) => d.gun_no === todayDay);
+  state.builder.selectedIdx = todayPos >= 0 ? todayPos : 0;
+
+  renderBuilderAll();
+}
+
+function regenerateBuilderCalendar() {
+  const preserve = {};
+  state.builder.days.forEach((d) => {
+    if (d.yemekler.length > 0) preserve[d.gun_no] = d.yemekler;
+  });
+  state.builder.month = parseInt($("#builder-month").value, 10) || 0;
+  state.builder.year = parseInt($("#builder-year").value, 10) || new Date().getFullYear();
+  state.builder.includeWeekends = $("#builder-weekends").checked;
+  state.builder.title = defaultBuilderTitle(state.builder.month, state.builder.year);
+  $("#builder-title").value = state.builder.title;
+  state.builder.days = buildMonthDays(state.builder.month, state.builder.year, state.builder.includeWeekends, preserve);
+  state.builder.selectedIdx = Math.min(state.builder.selectedIdx, Math.max(0, state.builder.days.length - 1));
+  saveBuilderDraft();
+  renderBuilderAll();
+}
+
+function pickBalancedMenuForDay(usedRecently, targetKcal) {
+  const corbalar = state.dictionary.filter((x) => x.kategori === "CORBA");
+  const analar = state.dictionary.filter((x) => x.kategori === "ANA");
+  const yardimcilar = state.dictionary.filter((x) => x.kategori === "YARDIMCI");
+  if (state.dictionary.length === 0) return [];
+
+  const pickOne = (pool, excludeSet) => {
+    if (pool.length === 0) return null;
+    const fresh = pool.filter((x) => !excludeSet.has(x.norm_ad));
+    const src = fresh.length > 0 ? fresh : pool;
+    return src[Math.floor(Math.random() * src.length)];
+  };
+
+  const chosen = [];
+  const dayUsed = new Set(usedRecently);
+  const c = pickOne(corbalar, dayUsed);
+  if (c) { chosen.push(c); dayUsed.add(c.norm_ad); }
+  const a = pickOne(analar, dayUsed);
+  if (a) { chosen.push(a); dayUsed.add(a.norm_ad); }
+
+  let sum = chosen.reduce((acc, x) => acc + x.kalori, 0);
+  const y1 = pickOne(yardimcilar, dayUsed);
+  if (y1) { chosen.push(y1); dayUsed.add(y1.norm_ad); sum += y1.kalori; }
+
+  // Hedef kaloriye yaklasmak icin 2. yardimci sec
+  const rem = targetKcal - sum;
+  if (yardimcilar.length > 1 && rem > 45) {
+    const cands = yardimcilar.filter((x) => !dayUsed.has(x.norm_ad));
+    if (cands.length > 0) {
+      cands.sort((p, q) => Math.abs(p.kalori - rem) - Math.abs(q.kalori - rem));
+      const topPool = cands.slice(0, Math.min(5, cands.length));
+      const y2 = topPool[Math.floor(Math.random() * topPool.length)];
+      chosen.push(y2);
+    }
+  }
+
+  return chosen.map((x) => ({ ad: x.ad, kalori: x.kalori, kategori: x.kategori, durum: "eslesti" }));
+}
+
+function autoFillBuilderMonth() {
+  if (state.dictionary.length < 4) {
+    showToast("Otomatik menü için sözlükte yeterli yemek yok.");
+    return;
+  }
+  const target = parseInt($("#builder-target-kcal").value, 10) || 650;
+  state.builder.targetKcal = target;
+  let prevSet = new Set();
+  state.builder.days.forEach((day) => {
+    day.yemekler = pickBalancedMenuForDay(prevSet, target);
+    prevSet = new Set(day.yemekler.map((y) => y.ad.toLowerCase()));
+  });
+  saveBuilderDraft();
+  renderBuilderAll();
+  showToast(`${state.builder.days.length} günlük dengeli menü otomatik oluşturuldu!`);
+}
+
+function renderBuilderAll() {
+  const days = state.builder.days;
+  let filled = 0, totalDishes = 0, totalKcal = 0;
+  days.forEach((d) => {
+    if (d.yemekler.length > 0) {
+      filled++;
+      totalDishes += d.yemekler.length;
+      totalKcal += d.yemekler.reduce((s, y) => s + y.kalori, 0);
+    }
+  });
+  $("#builder-filled-days").textContent = `${filled} / ${days.length}`;
+  $("#builder-total-dishes").textContent = String(totalDishes);
+  $("#builder-avg-kcal").textContent = filled > 0 ? `${Math.round(totalKcal / filled)} kcal` : "0 kcal";
+
+  const gridEl = $("#builder-day-grid");
+  gridEl.innerHTML = days
+    .map((d, idx) => {
+      const sum = d.yemekler.reduce((s, y) => s + y.kalori, 0);
+      return `
+        <button class="builder-day-chip${idx === state.builder.selectedIdx ? " active" : ""}" data-bday="${idx}" type="button">
+          <span class="builder-day-chip-top">${escapeHtml(d.shortLabel)}</span>
+          <span class="builder-day-chip-cal${sum === 0 ? " empty" : ""}">${sum > 0 ? `${sum} kcal (${d.yemekler.length})` : "Boş"}</span>
+        </button>
+      `;
+    })
+    .join("");
+  gridEl.querySelectorAll("[data-bday]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.builder.selectedIdx = parseInt(btn.dataset.bday, 10) || 0;
+      renderBuilderAll();
+    });
+  });
+
+  renderBuilderActiveDay();
+  renderBuilderPicker();
+  syncMacToolbar();
+}
+
+function renderBuilderActiveDay() {
+  const day = state.builder.days[state.builder.selectedIdx];
+  if (!day) return;
+  const sum = day.yemekler.reduce((s, y) => s + y.kalori, 0);
+  $("#builder-active-date").textContent = day.tarih;
+  $("#builder-active-meta").textContent = `${day.yemekler.length} yemek • Günlük toplam: ${sum} kcal`;
+
+  const box = $("#builder-day-dishes");
+  if (day.yemekler.length === 0) {
+    box.innerHTML = `<div class="builder-empty-day">Bu gün için henüz yemek eklenmedi. Sağdaki sözlükten tıklayarak ekleyebilir veya <strong>Bu Günü Öner</strong> butonunu kullanabilirsiniz.</div>`;
+    return;
+  }
+  box.innerHTML = day.yemekler
+    .map(
+      (y, i) => `
+      <div class="builder-dish-row">
+        <div class="builder-dish-info">
+          <span class="daily-dish-idx">${String(i + 1).padStart(2, "0")}</span>
+          <strong>${escapeHtml(y.ad)}</strong>
+        </div>
+        <div class="builder-dish-right">
+          ${catBadge(y.kategori)}
+          <span class="dict-cal">${y.kalori} kcal</span>
+          <button class="btn btn-danger-ghost btn-sm" data-bremove="${i}" type="button" title="Kaldır">✕</button>
+        </div>
+      </div>`
+    )
+    .join("");
+
+  box.querySelectorAll("[data-bremove]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const idx = parseInt(btn.dataset.bremove, 10);
+      day.yemekler.splice(idx, 1);
+      saveBuilderDraft();
+      renderBuilderAll();
+    });
+  });
+}
+
+function renderBuilderPicker() {
+  const listEl = $("#builder-picker-list");
+  if (!listEl) return;
+  const q = ($("#builder-search").value || "").toLowerCase().trim();
+  const filtered = state.dictionary.filter((item) => {
+    if (state.builder.catFilter !== "ALL" && item.kategori !== state.builder.catFilter) return false;
+    if (q && !item.ad.toLowerCase().includes(q) && !item.norm_ad.includes(q)) return false;
+    return true;
+  });
+
+  listEl.innerHTML = filtered
+    .slice(0, 120)
+    .map(
+      (item) => `
+      <div class="builder-pick-row">
+        <div>
+          <div class="builder-pick-name">${escapeHtml(item.ad)}</div>
+          <div class="builder-pick-meta">${catBadge(item.kategori)} <span>${item.kalori} kcal</span></div>
+        </div>
+        <button class="btn btn-secondary btn-sm" data-bpick="${escapeHtml(item.norm_ad)}" type="button">+ Ekle</button>
+      </div>`
+    )
+    .join("");
+
+  listEl.querySelectorAll("[data-bpick]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const item = state.dictionary.find((x) => x.norm_ad === btn.dataset.bpick);
+      const day = state.builder.days[state.builder.selectedIdx];
+      if (!item || !day) return;
+      day.yemekler.push({ ad: item.ad, kalori: item.kalori, kategori: item.kategori, durum: "eslesti" });
+      saveBuilderDraft();
+      renderBuilderAll();
+    });
+  });
+}
+
+function buildBuilderExportPackage() {
+  const title = ($("#builder-title").value || defaultBuilderTitle(state.builder.month, state.builder.year)).trim();
+  const nonEmpty = state.builder.days.filter((d) => d.yemekler.length > 0);
+  if (nonEmpty.length === 0) return null;
+
+  const colsPerWeek = state.builder.includeWeekends ? 7 : 5;
+  const grid = [];
+  const detaylar = [];
+  const bannerRow = [title].concat(Array(colsPerWeek - 1).fill(""));
+  grid.push(bannerRow);
+  detaylar.push([{ tip: "baslik", metin: title }].concat(Array(colsPerWeek - 1).fill({ tip: "bos", metin: "" })));
+
+  for (let start = 0; start < nonEmpty.length; start += colsPerWeek) {
+    const chunk = nonEmpty.slice(start, start + colsPerWeek);
+    const maxDishes = Math.max(1, ...chunk.map((d) => d.yemekler.length));
+    const dateRow = [];
+    const dateMeta = [];
+    for (let c = 0; c < colsPerWeek; c++) {
+      if (chunk[c]) {
+        dateRow.push(chunk[c].tarih);
+        dateMeta.push({ tip: "tarih", metin: chunk[c].tarih });
+      } else {
+        dateRow.push("");
+        dateMeta.push({ tip: "bos", metin: "" });
+      }
+    }
+    grid.push(dateRow);
+    detaylar.push(dateMeta);
+
+    for (let r = 0; r < maxDishes; r++) {
+      const row = [];
+      const meta = [];
+      for (let c = 0; c < colsPerWeek; c++) {
+        const dish = chunk[c] && chunk[c].yemekler[r];
+        if (dish) {
+          const text = `${dish.ad} (${dish.kalori} kcal)`;
+          row.push(text);
+          meta.push({
+            tip: "eslesti",
+            metin: text,
+            orijinal: dish.ad,
+            eslesen: dish.ad,
+            kalori: dish.kalori,
+            tur: "Olusturuldu",
+            guven: 100,
+          });
+        } else {
+          row.push("");
+          meta.push({ tip: "bos", metin: "" });
+        }
+      }
+      grid.push(row);
+      detaylar.push(meta);
+    }
+  }
+
+  let totalMatched = 0;
+  const gunler = nonEmpty.map((d) => {
+    const toplam = d.yemekler.reduce((s, y) => s + y.kalori, 0);
+    totalMatched += d.yemekler.length;
+    return {
+      tarih: d.tarih,
+      gun_no: d.gun_no,
+      ay: d.ay,
+      yil: d.yil,
+      toplam_kalori: toplam,
+      yemek_sayisi: d.yemekler.length,
+      ortalama: Math.round(toplam / d.yemekler.length),
+      yemekler: d.yemekler.map((y) => ({ ...y })),
+    };
+  });
+
+  const slug = `${TR_MONTHS[state.builder.month].toLowerCase()}_${state.builder.year}_menu`;
+  return {
+    title,
+    slug,
+    result: {
+      sheet_name: title,
+      grid,
+      detaylar,
+      istatistik: {
+        tam: totalMatched,
+        kisaltma: 0,
+        kelime: 0,
+        benzerlik: 0,
+        zaten_kalorili: 0,
+        toplam_eslesen: totalMatched,
+        bulunamayan: 0,
+        inceleme: 0,
+      },
+      bulunamayanlar: [],
+      inceleme_onerileri: [],
+      gunler,
+    },
+  };
+}
+
+function applyBuilderToSystem() {
+  const pkg = buildBuilderExportPackage();
+  if (!pkg) {
+    showToast("Önce en az bir güne yemek ekleyin veya 'Otomatik Aylık Doldur' butonuna basın.");
+    return;
+  }
+  state.fileName = `${pkg.slug}.xlsx`;
+  state.sheetName = pkg.title;
+  state.lastResult = pkg.result;
+  state.researchedItems = [];
+  renderResult(pkg.result);
+  renderDailyMenu(pkg.result, true);
+  renderReport(pkg.result);
+  applyPlatform(state.platformPref);
+  switchView("daily");
+  showToast("Oluşturulan menü Günlük Liste, Önizleme ve Özet ekranlarına aktarıldı!");
+}
+
+async function exportBuilderFile(format) {
+  const pkg = buildBuilderExportPackage();
+  if (!pkg) {
+    showToast("Dışa aktarmak için önce en az bir güne yemek ekleyin.");
+    return;
+  }
+  const suggested = `${pkg.slug}_kalorili.${format}`;
+  const res = await fetch(`/api/export/${format}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ grid: pkg.result.grid, sheet_name: pkg.title, filename: suggested }),
+  });
+  if (!res.ok) {
+    showToast("Menü dışa aktarılamadı.");
+    return;
+  }
+  const ctype = res.headers.get("Content-Type") || "";
+  if (ctype.includes("application/json")) {
+    const info = await res.json();
+    if (info.saved_path) showToast("Kaydedildi: " + info.saved_path);
+    return;
+  }
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = suggested;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  showToast("İndirildi: " + suggested);
+}
+
+$("#builder-month").addEventListener("change", regenerateBuilderCalendar);
+$("#builder-year").addEventListener("change", regenerateBuilderCalendar);
+$("#builder-weekends").addEventListener("change", regenerateBuilderCalendar);
+$("#builder-title").addEventListener("input", (e) => {
+  state.builder.title = e.target.value;
+  saveBuilderDraft();
+});
+$("#builder-target-kcal").addEventListener("change", (e) => {
+  state.builder.targetKcal = parseInt(e.target.value, 10) || 650;
+  saveBuilderDraft();
+});
+$("#btn-builder-auto").addEventListener("click", autoFillBuilderMonth);
+$("#mac-btn-builder-auto").addEventListener("click", autoFillBuilderMonth);
+$("#btn-builder-clear").addEventListener("click", () => {
+  state.builder.days.forEach((d) => { d.yemekler = []; });
+  saveBuilderDraft();
+  renderBuilderAll();
+  showToast("Aylık menü taslağı temizlendi.");
+});
+$("#btn-builder-fill-day").addEventListener("click", () => {
+  const day = state.builder.days[state.builder.selectedIdx];
+  if (!day) return;
+  const target = parseInt($("#builder-target-kcal").value, 10) || 650;
+  day.yemekler = pickBalancedMenuForDay(new Set(), target);
+  saveBuilderDraft();
+  renderBuilderAll();
+});
+$("#btn-builder-clear-day").addEventListener("click", () => {
+  const day = state.builder.days[state.builder.selectedIdx];
+  if (!day) return;
+  day.yemekler = [];
+  saveBuilderDraft();
+  renderBuilderAll();
+});
+$("#builder-search").addEventListener("input", renderBuilderPicker);
+$$("#builder-cat-filters .pill-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    $$("#builder-cat-filters .pill-btn").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    state.builder.catFilter = btn.dataset.bcat;
+    renderBuilderPicker();
+  });
+});
+$("#builder-custom-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const input = $("#builder-custom-name");
+  const rawName = input.value.trim();
+  const day = state.builder.days[state.builder.selectedIdx];
+  if (rawName.length < 2 || !day) return;
+
+  const existing = state.dictionary.find((x) => x.ad.toLowerCase() === rawName.toLowerCase());
+  if (existing) {
+    day.yemekler.push({ ad: existing.ad, kalori: existing.kalori, kategori: existing.kategori, durum: "eslesti" });
+    input.value = "";
+    saveBuilderDraft();
+    renderBuilderAll();
+    return;
+  }
+
+  const btn = $("#btn-builder-custom-add");
+  btn.disabled = true;
+  btn.textContent = "Araştırılıyor...";
+  try {
+    const res = await fetch("/api/research", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ dishes: [rawName], online: true, save: true }),
+    });
+    const data = await res.json();
+    const found = data.results && data.results[0];
+    if (found) {
+      day.yemekler.push({ ad: found.ad, kalori: found.kalori, kategori: found.kategori, durum: "eslesti" });
+      input.value = "";
+      await loadDictionary();
+      saveBuilderDraft();
+      renderBuilderAll();
+      showToast(`'${found.ad}' (${found.kalori} kcal • ${found.kaynak}) araştırılıp eklendi!`);
+    }
+  } catch (err) {
+    showToast("Yemek araştırılamadı: " + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "+ Araştır & Ekle";
+  }
+});
+$("#btn-builder-apply").addEventListener("click", applyBuilderToSystem);
+$("#mac-btn-builder-apply").addEventListener("click", applyBuilderToSystem);
+$("#btn-builder-xlsx").addEventListener("click", () => exportBuilderFile("xlsx"));
+$("#mac-btn-builder-xlsx").addEventListener("click", () => exportBuilderFile("xlsx"));
+$("#btn-builder-csv").addEventListener("click", () => exportBuilderFile("csv"));
+
 /* Baslangic */
 initTodayBadges();
+initBuilder();
 loadDictionary();

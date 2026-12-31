@@ -13,6 +13,7 @@ all: $(TARGET)
 
 $(TARGET): $(APP_SRCS) include/menu_kalori.h
 	$(CC) $(CFLAGS) $(APP_SRCS) -o $(TARGET)
+	@command -v codesign >/dev/null 2>&1 && codesign --force --sign - $(TARGET) >/dev/null 2>&1 || true
 
 test: $(TEST_SRCS) include/menu_kalori.h
 	$(CC) $(CFLAGS) $(TEST_SRCS) -o $(TESTBIN)

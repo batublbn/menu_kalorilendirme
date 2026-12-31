@@ -44,6 +44,10 @@
           <span class="nav-dot" aria-hidden="true"></span>
           <span>Menü İşle</span>
         </button>
+        <button class="nav-item" data-view="builder" type="button">
+          <span class="nav-dot" aria-hidden="true"></span>
+          <span>Menü Oluştur</span>
+        </button>
         <button class="nav-item" data-view="daily" type="button">
           <span class="nav-dot" aria-hidden="true"></span>
           <span>Günlük Liste</span>
@@ -106,6 +110,11 @@
             <button class="btn btn-secondary btn-toolbar" id="mac-btn-reprocess" type="button">Yeniden İşle</button>
             <button class="btn btn-secondary btn-toolbar" id="mac-btn-export-csv" type="button">CSV İndir</button>
             <button class="btn btn-primary btn-toolbar" id="mac-btn-export-xlsx" type="button">Excel (.xlsx) İndir</button>
+          </div>
+          <div class="mac-process-actions" id="mac-builder-actions" hidden>
+            <button class="btn btn-secondary btn-toolbar" id="mac-btn-builder-auto" type="button">Otomatik Doldur</button>
+            <button class="btn btn-secondary btn-toolbar" id="mac-btn-builder-xlsx" type="button">Excel (.xlsx)</button>
+            <button class="btn btn-primary btn-toolbar" id="mac-btn-builder-apply" type="button">Sisteme Aktar</button>
           </div>
           <div class="mac-process-actions" id="mac-daily-actions" hidden>
             <button class="btn btn-secondary btn-toolbar" id="mac-btn-daily-csv" type="button">CSV</button>
@@ -224,7 +233,119 @@
           </div>
         </section>
 
-        <!-- GORUNUM 2: GUNLUK LISTE (BUGUNUN MENUSU & CIKTI) -->
+        <!-- GORUNUM 2: MENU OLUSTUR (AYLIK MENU PLANLAYICI) -->
+        <section class="view" id="view-builder">
+          <header class="page-header win-page-header">
+            <div>
+              <h1>Menü Oluştur</h1>
+              <p class="subtitle">Sözlükteki yemeklerden veya otomatik dengeli öneri motoruyla sıfırdan kalorili aylık menü hazırlayın.</p>
+            </div>
+            <div class="header-actions">
+              <button class="btn btn-secondary" id="btn-builder-csv" type="button">CSV İndir</button>
+              <button class="btn btn-secondary" id="btn-builder-xlsx" type="button">Excel (.xlsx) İndir</button>
+              <button class="btn btn-primary" id="btn-builder-apply" type="button">Sisteme Aktar &amp; Önizle</button>
+            </div>
+          </header>
+
+          <!-- Ay / Yil ve Otomatik Doldurma Ayarlari -->
+          <div class="card builder-config-card">
+            <div class="builder-config-row">
+              <div class="builder-field builder-field-title">
+                <label for="builder-title">Menü Başlığı</label>
+                <input type="text" id="builder-title" placeholder="Örn. OCAK 2027 YEMEK MENÜSÜ" />
+              </div>
+              <div class="builder-field">
+                <label for="builder-month">Ay</label>
+                <select id="builder-month"></select>
+              </div>
+              <div class="builder-field builder-field-sm">
+                <label for="builder-year">Yıl</label>
+                <input type="number" id="builder-year" min="2024" max="2035" value="2027" />
+              </div>
+              <div class="builder-field builder-field-sm">
+                <label for="builder-target-kcal">Hedef (kcal)</label>
+                <input type="number" id="builder-target-kcal" min="300" max="1500" step="25" value="650" />
+              </div>
+              <label class="builder-check">
+                <input type="checkbox" id="builder-weekends" checked />
+                <span>Hafta sonu dahil</span>
+              </label>
+              <div class="builder-config-btns">
+                <button class="btn btn-primary btn-sm" id="btn-builder-auto" type="button">Otomatik Aylık Doldur</button>
+                <button class="btn btn-danger-ghost btn-sm" id="btn-builder-clear" type="button">Temizle</button>
+              </div>
+            </div>
+            <div class="builder-summary-strip">
+              <span><strong id="builder-filled-days">0 / 0</strong> gün dolduruldu</span>
+              <span>•</span>
+              <span><strong id="builder-total-dishes">0</strong> yemek eklendi</span>
+              <span>•</span>
+              <span>Günlük ortalama: <strong id="builder-avg-kcal">0 kcal</strong></span>
+            </div>
+          </div>
+
+          <!-- Iki Sutunlu Calisma Alani -->
+          <div class="builder-workspace">
+            <!-- Sol: Gunler + Secili Gun Editoru -->
+            <div class="builder-left">
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h2>Ayın Günleri</h2>
+                    <span class="card-sub">Düzenlemek istediğiniz güne tıklayın</span>
+                  </div>
+                </div>
+                <div class="builder-day-grid" id="builder-day-grid"></div>
+              </div>
+
+              <div class="card" id="builder-active-day-card">
+                <div class="card-header">
+                  <div>
+                    <h2 id="builder-active-date">—</h2>
+                    <span class="card-sub" id="builder-active-meta">0 yemek • 0 kcal</span>
+                  </div>
+                  <div class="filter-group">
+                    <button class="btn btn-secondary btn-sm" id="btn-builder-fill-day" type="button">Bu Günü Öner</button>
+                    <button class="btn btn-danger-ghost btn-sm" id="btn-builder-clear-day" type="button">Günü Temizle</button>
+                  </div>
+                </div>
+                <div class="builder-day-dishes" id="builder-day-dishes"></div>
+                <form class="builder-custom-form" id="builder-custom-form">
+                  <input type="text" id="builder-custom-name" placeholder="Sözlükte olmayan özel yemek yazın (kalorisi otomatik araştırılır)..." />
+                  <button class="btn btn-primary btn-sm" id="btn-builder-custom-add" type="submit">+ Araştır &amp; Ekle</button>
+                </form>
+              </div>
+            </div>
+
+            <!-- Sag: Sozlukten Hizli Yemek Secici -->
+            <div class="card builder-picker-card">
+              <div class="card-header">
+                <div>
+                  <h2>Sözlükten Yemek Ekle</h2>
+                  <span class="card-sub">Tek tıkla seçili güne eklenir</span>
+                </div>
+              </div>
+              <div class="builder-picker-tools">
+                <div class="search-field" style="max-width:none;">
+                  <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/>
+                    <path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                  </svg>
+                  <input type="search" class="search-input" id="builder-search" placeholder="Yemek ara (ör. mercimek, tavuk, pilav)..." />
+                </div>
+                <div class="filter-group" id="builder-cat-filters">
+                  <button class="pill-btn active" data-bcat="ALL" type="button">Tümü</button>
+                  <button class="pill-btn" data-bcat="CORBA" type="button">Çorba</button>
+                  <button class="pill-btn" data-bcat="YARDIMCI" type="button">Yardımcı</button>
+                  <button class="pill-btn" data-bcat="ANA" type="button">Ana</button>
+                </div>
+              </div>
+              <div class="builder-picker-list" id="builder-picker-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- GORUNUM 3: GUNLUK LISTE (BUGUNUN MENUSU & CIKTI) -->
         <section class="view" id="view-daily">
           <header class="page-header win-page-header">
             <div>
