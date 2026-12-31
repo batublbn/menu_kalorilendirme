@@ -36,15 +36,18 @@ def resource_root() -> str:
 
 
 def kullanici_menu_yolu() -> str:
-    """Duzenlenebilir menu.txt konumunu belirler (Windows'ta %APPDATA%\\MenuKalori\\menu.txt)."""
+    """Duzenlenebilir menu.txt konumunu belirler (Windows: %APPDATA%\\MenuKalori, macOS: ~/Library/Application Support/MenuKalori)."""
     base = resource_root()
     bundled_menu = os.path.join(base, "data", "menu.txt")
     parent_menu = os.path.abspath(os.path.join(base, "..", "menu.txt"))
     kaynak_menu = bundled_menu if os.path.exists(bundled_menu) else parent_menu
 
     if getattr(sys, "frozen", False):
-        appdata = os.environ.get("APPDATA") or os.path.expanduser("~")
-        hedef_dir = os.path.join(appdata, "MenuKalori")
+        if sys.platform == "darwin":
+            hedef_dir = os.path.join(os.path.expanduser("~"), "Library", "Application Support", "MenuKalori")
+        else:
+            appdata = os.environ.get("APPDATA") or os.path.expanduser("~")
+            hedef_dir = os.path.join(appdata, "MenuKalori")
         os.makedirs(hedef_dir, exist_ok=True)
         hedef = os.path.join(hedef_dir, "menu.txt")
         if not os.path.exists(hedef) and os.path.exists(kaynak_menu):
@@ -269,7 +272,10 @@ def main(argv: Optional[list] = None) -> int:
     state = AppState(menu_path)
     server = sunucuyu_baslat(state, ui_dir, port=args.port)
     actual_port = server.server_address[1]
-    platform_q = f"?platform={args.platform}" if args.platform != "auto" else ""
+    effective_platform = (
+        "macos" if (args.platform == "auto" and sys.platform == "darwin") else args.platform
+    )
+    platform_q = f"?platform={effective_platform}" if effective_platform != "auto" else ""
     url = f"http://127.0.0.1:{actual_port}/{platform_q}"
 
     if not args.browser:
@@ -278,7 +284,7 @@ def main(argv: Optional[list] = None) -> int:
 
             title = (
                 "Menü Kalori — macOS Masaüstü Uygulaması"
-                if (args.platform == "macos" or (args.platform == "auto" and sys.platform == "darwin"))
+                if effective_platform == "macos"
                 else "Menü Kalori — Windows Masaüstü Uygulaması"
             )
             window = webview.create_window(

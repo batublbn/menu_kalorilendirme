@@ -6,10 +6,10 @@ Yemek menülerindeki (CSV / Excel) kalorileri yerel `menu.txt` veritabanı üzer
 
 ## Hemen İndir (Hazır Kurulum Dosyaları)
 
-Derlenmiş `.exe` dosyası kaynak kod klasörüne (`windows/`) değil, otomatik olarak **GitHub Releases** bölümüne yüklenir. Doğrudan tek tıkla indirebilirsiniz:
+Derlenmiş uygulama dosyaları kaynak kod klasörlerine değil, otomatik olarak **GitHub Releases** bölümüne yüklenir. Tarayıcı gerektirmeyen bağımsız masaüstü uygulamalarını tek tıkla indirebilirsiniz:
 
 - **Windows 11 / 10 (`MenuKalori.exe`):** https://github.com/batublbn/menu_kalorilendirme/releases/latest/download/MenuKalori.exe
-- **macOS (`MenuKalori-Mac.zip`):** https://github.com/batublbn/menu_kalorilendirme/releases/latest/download/MenuKalori-Mac.zip
+- **macOS Bağımsız Uygulama (`MenuKalori-macOS.dmg` — Tarayıcısız `MenuKalori.app`):** https://github.com/batublbn/menu_kalorilendirme/releases/latest/download/MenuKalori-macOS.dmg
 - **Kurulumsuz Web (`MenuKalori-Web.html`):** https://github.com/batublbn/menu_kalorilendirme/releases/latest/download/MenuKalori-Web.html
 - **Tüm Sürüm Dosyaları (Releases):** https://github.com/batublbn/menu_kalorilendirme/releases/latest
 
@@ -26,18 +26,23 @@ Derlenmiş `.exe` dosyası kaynak kod klasörüne (`windows/`) değil, otomatik 
 
 Depoyu bilgisayarınıza indirin (**Code → Download ZIP** ile indirip klasöre çıkarın veya `git clone https://github.com/batublbn/menu_kalorilendirme.git` komutunu çalıştırın), ardından kullandığınız işletim sistemine göre aşağıdaki adımları izleyin:
 
-### macOS (`mac/`) — Güvenlik Uyarısız Kurulum
+### macOS (`mac/`) — Tarayıcısız Bağımsız Masaüstü Uygulaması
 
-macOS, internetten indirilen ücretsiz/imzasız `.command` veya çalıştırılabilir dosyalara karantina (`com.apple.quarantine`) etiketi eklediği için çift tıklandığında güvenlik uyarısı verebilir. Aşağıdaki tek komutluk yerel kurulum bu karantina etiketini temizler, uygulamayı kendi Mac'inizde yerel olarak imzalar ve **Uygulamalarım (`~/Applications/Menü Kalori.app`)** içine güvenlik uyarısız çalışan gerçek bir Mac uygulaması oluşturur:
+- **Hazır `.dmg` ile kurulum (Önerilen — Python gerekmez):**
+  1. [MenuKalori-macOS.dmg dosyasını indirin](https://github.com/batublbn/menu_kalorilendirme/releases/latest/download/MenuKalori-macOS.dmg) ve çift tıklayıp açın.
+  2. `MenuKalori.app` uygulamasını **Applications (Uygulamalar)** klasörüne sürükleyin.
+  3. İlk açılışta macOS internet indirme karantinası uyarısı verirse Terminal'de bir kez şu komutu çalıştırın:
+     ```bash
+     xattr -cr /Applications/MenuKalori.app
+     ```
+  4. Artık `MenuKalori.app` tarayıcı açmadan **kendi yerel macOS penceresinde** doğrudan çalışır.
 
-1. Terminal'i açın, indirdiğiniz klasöre girip kurulum betiğini çalıştırın:
-   ```bash
-   cd ~/Downloads/menu_kalorilendirme-main
-   bash mac/kur_mac.sh
-   ```
-   *(Eğer `git clone` ile indirdiyseniz `cd menu_kalorilendirme && bash mac/kur_mac.sh` yazmanız yeterlidir.)*
-2. Kurulum bitince **Spotlight (`Cmd + Space`) → `Menü Kalori`** yazarak veya `~/Applications/Menü Kalori.app` uygulamasına çift tıklayarak **hiçbir güvenlik engeli olmadan** açabilirsiniz.
-3. *(İsteğe bağlı — Terminal C motoru)*: `xcode-select --install` kuruluysa `kur_mac.sh` yerel `mac/menu_kalori` aracını da otomatik derleyip imzalar (`cd mac && ./menu_kalori`).
+- **Kendi Mac'inizde sıfırdan bağımsız `.app` derlemek için (Güvenlik uyarısız):**
+  ```bash
+  cd ~/Downloads/menu_kalorilendirme-main
+  bash mac/kur_mac.sh
+  ```
+  Bu komut karantina etiketlerini temizler, tarayıcısız `MenuKalori.app` uygulamasını yerel olarak derleyip `~/Applications/MenuKalori.app` içine kurar (Spotlight `Cmd + Space` → `MenuKalori` ile açılır).
 
 ### Windows (`windows/`)
 
@@ -65,8 +70,8 @@ Hiçbir kurulum veya güvenlik ayarı yapmadan kullanmak için `web/index.html` 
 Uygulama sisteme arka plan servisi veya kayıt defteri girdisi eklemez; aşağıdaki adımlarla bilgisayarınızdan tamamen silebilirsiniz:
 
 - **macOS:**
-  1. İndirdiğiniz proje klasörünü (`menu_kalorilendirme`) ve `~/Applications/Menü Kalori.app` uygulamasını Çöp Sepeti'ne taşıyıp silin.
-  2. *(İsteğe bağlı)* Sadece derlenen ikili dosyayı temizlemek için `mac` klasöründe `make clean` çalıştırabilirsiniz.
+  1. `Applications` (veya `~/Applications`) içindeki `MenuKalori.app` uygulamasını ve indirdiğiniz klasörü Çöp Sepeti'ne taşıyıp silin.
+  2. Düzenlenen yerel sözlük verisini de silmek için `~/Library/Application Support/MenuKalori` klasörünü silebilirsiniz.
 - **Windows:**
   1. İndirdiğiniz `MenuKalori.exe` dosyasını veya proje klasörünü (`menu_kalorilendirme`) silin.
   2. `.exe` sürümünü kullandıysanız ve düzenlenmiş sözlük verisini de tamamen kaldırmak istiyorsanız `Win + R` tuşlarına basıp `%APPDATA%` yazın, açılan klasördeki `MenuKalori` klasörünü silin.

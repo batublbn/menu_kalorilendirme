@@ -7,38 +7,62 @@ on:
 
 jobs:
   build-mac:
-    name: Build macOS (menu_kalori)
+    name: Build macOS (MenuKalori.app & DMG)
     runs-on: macos-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Run C tests
-        working-directory: mac
-        run: make test
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
 
-      - name: Build macOS binary
-        working-directory: mac
-        run: make
-
-      - name: Package macOS release
+      - name: Run C and Python tests
         run: |
-          mkdir -p dist-mac/mac dist-mac/windows dist-mac/web
-          cp mac/menu_kalori mac/kur_ve_calistir.command mac/arayuz_baslat.command mac/kur_mac.sh mac/Makefile dist-mac/mac/
-          cp -r mac/include mac/src dist-mac/mac/
-          cp windows/app.py windows/engine.py windows/researcher.py dist-mac/windows/
-          cp -r windows/ui dist-mac/windows/
-          cp web/index.html dist-mac/web/
-          cp menu.txt dist-mac/
-          chmod +x dist-mac/mac/menu_kalori dist-mac/mac/kur_ve_calistir.command dist-mac/mac/arayuz_baslat.command dist-mac/mac/kur_mac.sh
-          codesign --force --sign - dist-mac/mac/menu_kalori || true
+          make -C mac test
+          make -C mac
+          python -m unittest discover -s windows/tests -v
 
-      - name: Upload macOS artifact
+      - name: Install macOS desktop packaging tools
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r mac/requirements-mac.txt
+
+      - name: Build standalone native MenuKalori.app & DMG
+        run: |
+          mkdir -p mac/data
+          cp menu.txt mac/data/menu.txt
+          cd mac
+          python -m PyInstaller \
+            --noconfirm \
+            --clean \
+            --windowed \
+            --onedir \
+            --name "MenuKalori" \
+            --icon "assets/icon.icns" \
+            --osx-bundle-identifier "com.batublbn.menukalori" \
+            --paths "../windows" \
+            --add-data "../windows/ui:ui" \
+            --add-data "data/menu.txt:data" \
+            --hidden-import "engine" \
+            --hidden-import "researcher" \
+            ../windows/app.py
+          codesign --force --deep --sign - dist/MenuKalori.app
+          mkdir -p build/dmg-stage
+          ditto dist/MenuKalori.app build/dmg-stage/MenuKalori.app
+          ln -s /Applications build/dmg-stage/Applications
+          hdiutil create -volname "MenuKalori" -srcfolder build/dmg-stage -ov -format UDZO dist/MenuKalori-macOS.dmg
+          ditto -c -k --sequesterRsrc --keepParent dist/MenuKalori.app dist/MenuKalori-macOS-App.zip
+
+      - name: Upload macOS native app artifact
         uses: actions/upload-artifact@v4
         with:
           name: MenuKalori-Mac
-          path: dist-mac/
+          path: |
+            mac/dist/MenuKalori-macOS.dmg
+            mac/dist/MenuKalori-macOS-App.zip
 
   build-windows:
     name: Build Windows (MenuKalori.exe)
@@ -86,7 +110,7 @@ jobs:
           path: windows/dist/MenuKalori.exe
 
   publish-release:
-    name: Publish GitHub Release (.exe & Mac)
+    name: Publish GitHub Release (.exe & macOS .dmg)
     needs: [build-mac, build-windows]
     runs-on: ubuntu-latest
     permissions:
@@ -112,8 +136,9 @@ jobs:
         run: |
           mkdir -p release-out
           cp release-assets/win/MenuKalori.exe release-out/MenuKalori.exe
+          cp release-assets/mac/MenuKalori-macOS.dmg release-out/MenuKalori-macOS.dmg
+          cp release-assets/mac/MenuKalori-macOS-App.zip release-out/MenuKalori-macOS-App.zip
           cp web/index.html release-out/MenuKalori-Web.html
-          (cd release-assets/mac && zip -r ../../release-out/MenuKalori-Mac.zip .)
 
       - name: Create or update latest GitHub Release
         env:
@@ -122,15 +147,17 @@ jobs:
           if gh release view latest >/dev/null 2>&1; then
             gh release upload latest \
               release-out/MenuKalori.exe \
-              release-out/MenuKalori-Mac.zip \
+              release-out/MenuKalori-macOS.dmg \
+              release-out/MenuKalori-macOS-App.zip \
               release-out/MenuKalori-Web.html \
               --clobber
           else
             gh release create latest \
               release-out/MenuKalori.exe \
-              release-out/MenuKalori-Mac.zip \
+              release-out/MenuKalori-macOS.dmg \
+              release-out/MenuKalori-macOS-App.zip \
               release-out/MenuKalori-Web.html \
-              --title "Menü Kalori — Güncel Sürüm (Windows .exe & macOS)" \
-              --notes "Otomatik derlenen en güncel Windows (MenuKalori.exe), macOS (MenuKalori-Mac.zip) ve kurulumsuz Web (MenuKalori-Web.html) sürümleri." \
+              --title "Menü Kalori — Güncel Sürüm (Windows .exe & Native macOS .dmg)" \
+              --notes "Otomatik derlenen en güncel bağımsız Windows (MenuKalori.exe), tarayıcısız yerel macOS (MenuKalori-macOS.dmg / MenuKalori.app) ve kurulumsuz Web (MenuKalori-Web.html) sürümleri." \
               --latest
           fi

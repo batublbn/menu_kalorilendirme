@@ -1,9 +1,14 @@
-# Derlenen ikili dosyalar ve debug sembolleri (macOS / C)
+# Derlenen ikili dosyalar ve debug sembolleri (macOS / C / PyInstaller)
 menu_kalori
 test_menu_kalori
 kalori_hesapla
 mac/menu_kalori
 mac/test_menu_kalori
+mac/build/
+mac/dist/
+mac/data/
+mac/*.spec
+mac/.venv-mac/
 *.o
 *.dSYM/
 
